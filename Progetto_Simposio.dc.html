@@ -267,6 +267,33 @@ h1{font-size:60px}h2{font-size:36px}h3{font-size:24px}
 .log div{grid-template-columns:48px 1fr}.log em{grid-column:2;text-align:left}
 }
 
+/* MOBILE 13/11 { */
+/* contrasto ≥ 4,5:1 anche sul computer: occhiello su fondo viola (era #dcd8ff, 3,9:1) */
+.wip .eyebrow{color:var(--lav)}
+@container (max-width: 600px){
+:is(.bar .cv,a.small,.under a,.pick,.tabs button,.rf){position:relative;z-index:1}
+a.small,.under a,.bar .cv{display:inline-block}
+/* testi ≥ 13 (token --fs-7) */
+.ed small,.card dt,dl dd.f{font-size:13px!important}
+.steps{display:flex!important;flex-wrap:wrap}
+.steps span{flex:1 1 auto;font-size:13px!important}
+:is(.bar .cv,a.small,.under a,.pick,.tabs button,.rf)::after{content:'';position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+}
+/* MOBILE 13/11 } */
+/* NOME 07/12 { */
+.closing .name{padding-bottom:.2em;margin-bottom:-.2em}
+/* NOME 07/12 } */
+/* SCELTE QA 13/11 { */
+/* contrasto ≥ 4,5:1 anche sul computer: schede «Funziona oggi / Sospeso» su fondo viola, passi non ancora fatti del Simposio */
+.wip .cols li{background:rgba(21,17,46,.18)}
+.steps span:not(.done):not(.on){color:var(--mut)}
+@container (max-width: 600px){
+/* testi tagliati: la colonna unica non si allarga oltre lo schermo; il nome in fondo finisce di entrare quando è tutto in vista */
+.g12{grid-template-columns:minmax(0,1fr)}
+.cr{grid-template-columns:minmax(0,1fr) auto}
+.closing .name{animation-range:entry 0% entry 100%}
+}
+/* SCELTE QA 13/11 } */
 </style>
 </helmet>
 <div class="frame">
@@ -275,7 +302,7 @@ h1{font-size:60px}h2{font-size:36px}h3{font-size:24px}
 <header class="bar">
 <a class="back" href="./Costruzione.dc.html">← Torna al portfolio</a>
 <span class="pg">Progetto · Simposio</span>
-<a class="cv" href="./Costruzione.dc.html#percorso">CV ↓</a>
+<a class="cv" href="./Costruzione.dc.html#contatti" data-ho="./Costruzione.dc.html#percorso">CV ↓</a>
 </header>
 
 <!-- APERTURA: la stanza si accende -->
@@ -606,6 +633,22 @@ class Component extends DCLogic {
   }
 }
 
+</script>
+<script data-m1311>/* MOBILE 13/11: src dei segnaposto solo dopo il binding; scala del palco demo */
+(function () {
+  var r = document.documentElement;
+  function ds() { r.style.setProperty('--ds', String(Math.min(1, (r.clientWidth || innerWidth) / 1440))); }
+  ds(); addEventListener('resize', ds);
+  function sync() {
+    document.querySelectorAll('[data-src],[data-poster]').forEach(function (e) {
+      var a = e.getAttribute('data-src'), b = e.getAttribute('data-poster');
+      if (a && a.indexOf('{{') < 0 && e.getAttribute('src') !== a) e.setAttribute('src', a);
+      if (b && b.indexOf('{{') < 0 && e.getAttribute('poster') !== b) e.setAttribute('poster', b);
+    });
+  }
+  new MutationObserver(sync).observe(r, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-src', 'data-poster'] });
+  sync();
+})();
 </script>
 </body>
 </html>

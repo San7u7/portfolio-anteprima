@@ -52,16 +52,31 @@ body{margin:0;background:#0b0b10}
 .dbtn.p{background:var(--g);color:#0b0b10}.dbtn.s{background:transparent;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
 .dbtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media (prefers-reduced-motion: reduce){.dhot::after{animation:none}.dimg,.dhot,.dcur{transition:none}.dtip{animation:none}}
+/* MOBILE 13/11 { */
+.dm{zoom:var(--ds,1)}
+.dmob{display:none}
+@media (max-width: 600px){
+.dmob{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:4px 20px;color:#c9c5ea;font-family:'Söhne',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.4}
+.dmob p{margin:0}
+.dmob a{flex:0 0 auto;display:inline-flex;align-items:center;min-height:44px;color:#ffffff;font-weight:600;text-decoration:none}
+.dmob a:focus-visible{outline:3px solid #b3a9ff;outline-offset:2px}
+.dtop{padding:0 20px}
+.dtop a{visibility:hidden}
+}
+/* punto da toccare: almeno 44 px reali anche col palco in scala */
+.dhot::before{content:'';position:absolute;left:50%;top:50%;width:max(100%,calc(44px / var(--ds,1)));height:max(100%,calc(44px / var(--ds,1)));transform:translate(-50%,-50%)}
+/* MOBILE 13/11 } */
 </style>
 </helmet>
-<div class="dm">
+<!--M1311--><div class="dmob"><p>Meglio da computer: ruota il telefono per vederla più grande.</p><a href="Costruzione.dc.html#calculon">Esci dalla demo ✕</a></div>
+<!--/M1311--><div class="dm">
 <div class="dtop">
 <p style="margin: 0"><b>Calculon</b><span class="lab">demo guidata · catture vere</span></p>
 <div class="dbar" aria-hidden="true"><sc-for list="{{bar}}" as="x" hint-placeholder-count="11"><i class="{{x.cls}}"></i></sc-for><span>{{label}}</span></div>
 <a href="Costruzione.dc.html#calculon">Esci dalla demo ✕</a>
 </div>
 <div class="{{frCls}}">
-<sc-for list="{{imgs}}" as="m" hint-placeholder-count="12"><img class="{{m.cls}}" src="{{m.src}}" alt="{{m.alt}}"></sc-for>
+<sc-for list="{{imgs}}" as="m" hint-placeholder-count="12"><img class="{{m.cls}}" data-src="{{m.src}}" alt="{{m.alt}}"></sc-for>
 <sc-if value="{{play}}" hint-placeholder-val="{{true}}">
 <button class="dhot" type="button" onClick="{{next}}" aria-label="{{act}}" style="left: {{hl}}; top: {{ht}}; width: {{hw}}; height: {{hh}}; border-radius: {{hr}}"></button>
 <span class="dcur" aria-hidden="true" style="left: {{cx}}; top: {{cy}}"><svg viewBox="0 0 24 24"><path d="M4 2 L4 19 L8.5 15 L11.5 22 L14.5 20.7 L11.6 14 L18 14 Z" fill="#ffffff" stroke="#0b0b10" stroke-width="1.4" stroke-linejoin="round"></path></svg></span>
@@ -101,6 +116,22 @@ class Component extends DCLogic {
     };
   }
 }
+</script>
+<script data-m1311>/* MOBILE 13/11: src dei segnaposto solo dopo il binding; scala del palco demo */
+(function () {
+  var r = document.documentElement;
+  function ds() { r.style.setProperty('--ds', String(Math.min(1, (r.clientWidth || innerWidth) / 1440))); }
+  ds(); addEventListener('resize', ds);
+  function sync() {
+    document.querySelectorAll('[data-src],[data-poster]').forEach(function (e) {
+      var a = e.getAttribute('data-src'), b = e.getAttribute('data-poster');
+      if (a && a.indexOf('{{') < 0 && e.getAttribute('src') !== a) e.setAttribute('src', a);
+      if (b && b.indexOf('{{') < 0 && e.getAttribute('poster') !== b) e.setAttribute('poster', b);
+    });
+  }
+  new MutationObserver(sync).observe(r, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-src', 'data-poster'] });
+  sync();
+})();
 </script>
 </body>
 </html>

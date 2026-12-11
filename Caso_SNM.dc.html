@@ -306,6 +306,33 @@ h1{font-size:54px}h2{font-size:38px}h3{font-size:28px}
 .n::before{content:counter(nk) '.' counter(nu, pad3)}
 @keyframes k-n{from{--n:0}to{--n:6107}}
 
+/* MOBILE 13/11 { */
+/* contrasto ≥ 4,5:1 anche sul computer: occhiello su fondo viola (era #dcd8ff, 3,9:1) */
+.wip .eyebrow{color:var(--lav)}
+@container (max-width: 600px){
+:is(.bar .cv,a.small,.under a,.pick,.tabs button,.rf){position:relative;z-index:1}
+a.small,.under a,.bar .cv{display:inline-block}
+/* testi ≥ 13 (token --fs-7) */
+.ed small,.card dt,dl dd.f{font-size:13px!important}
+.steps{display:flex!important;flex-wrap:wrap}
+.steps span{flex:1 1 auto;font-size:13px!important}
+:is(.bar .cv,a.small,.under a,.pick,.tabs button,.rf)::after{content:'';position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+}
+/* MOBILE 13/11 } */
+/* NOME 07/12 { */
+.closing .name{padding-bottom:.2em;margin-bottom:-.2em}
+/* NOME 07/12 } */
+/* SCELTE QA 13/11 { */
+/* contrasto ≥ 4,5:1 anche sul computer: schede «Funziona oggi / Sospeso» su fondo viola, passi non ancora fatti del Simposio */
+.wip .cols li{background:rgba(21,17,46,.18)}
+.steps span:not(.done):not(.on){color:var(--mut)}
+@container (max-width: 600px){
+/* testi tagliati: la colonna unica non si allarga oltre lo schermo; il nome in fondo finisce di entrare quando è tutto in vista */
+.g12{grid-template-columns:minmax(0,1fr)}
+.cr{grid-template-columns:minmax(0,1fr) auto}
+.closing .name{animation-range:entry 0% entry 100%}
+}
+/* SCELTE QA 13/11 } */
 </style>
 </helmet>
 <div class="frame" style="--acc: #0a5c8a; --accs: #e3eef5; --accd: #6cc2f0">
@@ -314,7 +341,7 @@ h1{font-size:54px}h2{font-size:38px}h3{font-size:28px}
 <header class="bar">
 <a class="back" href="./Costruzione.dc.html">← Torna al portfolio</a>
 <span class="pg">Caso studio · Scuola Nautica Magnano</span>
-<a class="cv" href="./Costruzione.dc.html#percorso">CV ↓</a>
+<a class="cv" href="./Costruzione.dc.html#contatti" data-ho="./Costruzione.dc.html#percorso">CV ↓</a>
 </header>
 
 <!-- APERTURA: la foto si apre -->
@@ -375,7 +402,7 @@ h1{font-size:54px}h2{font-size:38px}h3{font-size:28px}
 <section class="closing" id="fine"><div class="wrap">
 <h2>In una frase.</h2>
 <blockquote style="margin-top: 28px"><p>«Con un budget piccolo conta far arrivare le persone a un punto in cui possono chiedere, e poter contare chi lo fa.»</p></blockquote>
-<div class="acts"><a class="btn" href="./Costruzione.dc.html">← Torna al portfolio</a><a class="btn ghost" href="./Caso_Nordal.dc.html">Prossimo caso: Nordal Surgelati →</a><a class="btn ghost" href="./Pub_SNM_Contatti.dc.html">Dove portano le inserzioni: la pagina Contatti →</a><a class="small" href="mailto:g.santuccio7@gmail.com?subject=Scuola Nautica Magnano%20·%20dettagli%20del%20caso">Vuoi i dettagli del confronto? Scrivimi.</a></div>
+<div class="acts"><a class="btn" href="./Costruzione.dc.html">← Torna al portfolio</a><a class="btn ghost" href="./Caso_Nordal.dc.html">Prossimo caso: Nordal Surgelati →</a><a class="btn ghost" href="./Pub_SNM_Contatti.dc.html">Dove portano le inserzioni: la pagina Contatti →</a><a class="small" href="mailto:g.santuccio7@gmail.com?subject=Scuola%20Nautica%20Magnano%20%C2%B7%20dettagli%20del%20caso" data-mo="mailto:g.santuccio7@gmail.com?subject=Scuola Nautica Magnano%20·%20dettagli%20del%20caso">Vuoi i dettagli del confronto? Scrivimi.</a></div>
 <p class="name" aria-hidden="true" style="font-size: 7cqw">Scuola Nautica Magnano</p>
 <div class="foot small"><span>Giovanni Santuccio · caso studio</span><span>Numeri con fonte e limite. Gli appunti sono scritti per questo sito.</span></div>
 </div></section>
@@ -387,7 +414,7 @@ h1{font-size:54px}h2{font-size:38px}h3{font-size:28px}
 <div class="sv-in">
 <div class="sbars"><span class="sb {{sb0}}"><i></i></span><span class="sb {{sb1}}"><i></i></span><span class="sb {{sb2}}"><i></i></span></div>
 <div class="svh"><span><b>Scuola Nautica Magnano</b> · {{curN}}</span><button class="svx" onClick="{{close}}" aria-label="Chiudi">✕</button></div>
-<div class="stage4"><img src="{{curSrc}}" alt="{{curAlt}}"><button class="tap l" onClick="{{prev}}" aria-label="Post precedente"></button><button class="tap r" onClick="{{next}}" aria-label="Post successivo"></button></div>
+<div class="stage4"><img data-src="{{curSrc}}" alt="{{curAlt}}"><button class="tap l" onClick="{{prev}}" aria-label="Post precedente"></button><button class="tap r" onClick="{{next}}" aria-label="Post successivo"></button></div>
 <p class="svc">{{curAlt}}</p>
 <button class="arr l" onClick="{{prev}}" aria-label="Post precedente">‹</button><button class="arr r" onClick="{{next}}" aria-label="Post successivo">›</button>
 </div>
@@ -427,6 +454,22 @@ class Component extends DCLogic {
     return v;
   }
 }
+</script>
+<script data-m1311>/* MOBILE 13/11: src dei segnaposto solo dopo il binding; scala del palco demo */
+(function () {
+  var r = document.documentElement;
+  function ds() { r.style.setProperty('--ds', String(Math.min(1, (r.clientWidth || innerWidth) / 1440))); }
+  ds(); addEventListener('resize', ds);
+  function sync() {
+    document.querySelectorAll('[data-src],[data-poster]').forEach(function (e) {
+      var a = e.getAttribute('data-src'), b = e.getAttribute('data-poster');
+      if (a && a.indexOf('{{') < 0 && e.getAttribute('src') !== a) e.setAttribute('src', a);
+      if (b && b.indexOf('{{') < 0 && e.getAttribute('poster') !== b) e.setAttribute('poster', b);
+    });
+  }
+  new MutationObserver(sync).observe(r, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-src', 'data-poster'] });
+  sync();
+})();
 </script>
 </body>
 </html>

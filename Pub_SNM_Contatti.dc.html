@@ -200,6 +200,19 @@ h1{font-size:44px}h2{font-size:32px}.intro h1{font-size:40px}.lede{font-size:17p
 .ix{display:none}
 .right .phone{--bootx:0px}
 }}}
+/* MOBILE 13/11 { */
+/* contrasto ≥ 4,5:1 anche sul computer: occhiello su fondo viola (era #dcd8ff, 3,9:1) */
+.wip .eyebrow{color:var(--lav)}
+@container (max-width: 600px){
+:is(.bar .cv,a.small,.under a,.pick,.tabs button,.rf){position:relative;z-index:1}
+a.small,.under a,.bar .cv{display:inline-block}
+/* testi ≥ 13 (token --fs-7) */
+.ed small,.card dt,dl dd.f{font-size:13px!important}
+.steps{display:flex!important;flex-wrap:wrap}
+.steps span{flex:1 1 auto;font-size:13px!important}
+:is(.bar .cv,a.small,.under a,.pick,.tabs button,.rf)::after{content:'';position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+}
+/* MOBILE 13/11 } */
 </style>
 </helmet>
 <div class="gs snmc">
@@ -207,7 +220,7 @@ h1{font-size:44px}h2{font-size:32px}.intro h1{font-size:40px}.lede{font-size:17p
 <header class="bar">
 <a href="Costruzione.dc.html">← Torna al portfolio</a>
 <span class="pg">Scuola Nautica Magnano · la pagina Contatti</span>
-<a class="cv" href="#cv">CV ↓</a>
+<a class="cv" href="Costruzione.dc.html#contatti" data-ho="#cv">CV ↓</a>
 </header>
 
 <!-- APERTURA + DECISIONI: il telefono resta, la pagina vera scorre dentro -->
@@ -312,7 +325,7 @@ h1{font-size:44px}h2{font-size:32px}.intro h1{font-size:40px}.lede{font-size:17p
 <div>
 <div class="phone" aria-label="La pagina Contatti vera, su telefono">
 <div class="scr">
-<div class="url"><i class="lk" aria-hidden="true"></i><b>scuolanauticamagnano.it</b>/contatti<i class="pb" aria-hidden="true"></i></div>
+<div class="url" aria-hidden="true" data-ah="1"><i class="lk" aria-hidden="true"></i><b>scuolanauticamagnano.it</b>/contatti<i class="pb" aria-hidden="true"></i></div>
 <div class="vp">
 <div class="pgin"><img class="tl" src="./assets/01e1ec1108e69df06125d9cbb8e4d843.jpg" alt="Pagina Contatti della Scuola Nautica Magnano su smartphone: primo schermo, Dall'aula al mare, recensioni, Quale patente fa per te, quiz e domande frequenti"></div>
 <div class="load" aria-hidden="true"><i></i><i></i><i></i><span>Caricamento…</span></div>
@@ -336,8 +349,7 @@ h1{font-size:44px}h2{font-size:32px}.intro h1{font-size:40px}.lede{font-size:17p
 <div class="row"><p class="n">573</p><div><div class="tr2"><i style="width: 100%"></i></div><p class="lbl">visualizzazioni della pagina Contatti</p></div></div>
 <div class="row"><p class="n">66</p><div><div class="tr2"><i style="width: 11.5%"></i></div><p class="lbl">visualizzazioni della home</p></div></div>
 </div>
-<p class="src rv">WP Statistics, 5/10 – 3/11/2026. Le visite arrivano anche dalle inserzioni: non è un merito solo della pagina.</p>
-<div class="next rv"><b>Numero di richieste</b><span>si misura dal 4/11/2026 · [DATO IN ARRIVO]</span></div>
+<p class="src rv">WP Statistics, 5/10 – 3/11/2026. Le visite arrivano anche dalle inserzioni: non è un merito solo della pagina.</p><!--SQA:CjxkaXYgY2xhc3M9Im5leHQgcnYiPjxiPk51bWVybyBkaSByaWNoaWVzdGU8L2I+PHNwYW4+c2kgbWlzdXJhIGRhbCA0LzExLzIwMjYgwrcgW0RBVE8gSU4gQVJSSVZPXTwvc3Bhbj48L2Rpdj4=-->
 </div>
 </div>
 </div>
@@ -399,6 +411,22 @@ class Component extends DCLogic {
     };
   }
 }
+</script>
+<script data-m1311>/* MOBILE 13/11: src dei segnaposto solo dopo il binding; scala del palco demo */
+(function () {
+  var r = document.documentElement;
+  function ds() { r.style.setProperty('--ds', String(Math.min(1, (r.clientWidth || innerWidth) / 1440))); }
+  ds(); addEventListener('resize', ds);
+  function sync() {
+    document.querySelectorAll('[data-src],[data-poster]').forEach(function (e) {
+      var a = e.getAttribute('data-src'), b = e.getAttribute('data-poster');
+      if (a && a.indexOf('{{') < 0 && e.getAttribute('src') !== a) e.setAttribute('src', a);
+      if (b && b.indexOf('{{') < 0 && e.getAttribute('poster') !== b) e.setAttribute('poster', b);
+    });
+  }
+  new MutationObserver(sync).observe(r, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-src', 'data-poster'] });
+  sync();
+})();
 </script>
 </body>
 </html>
