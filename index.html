@@ -189,20 +189,20 @@ document.querySelectorAll('.root img,.root video').forEach((m)=>{let e=m.closest
 su.forEach((x)=>{const c=getComputedStyle(x);if(c.position==='static')x.style.position='relative';if(c.zIndex==='auto'||+c.zIndex<2)x.style.zIndex=2})});
 const strato=document.createElement('div');strato.className='compagno';strato.setAttribute('aria-hidden','true');const chi=document.createElement('span');strato.append(chi);root.prepend(strato);
 const sotto=document.createElement('div');sotto.className='alone';sotto.setAttribute('aria-hidden','true');const luce=document.createElement('span');sotto.append(luce);root.prepend(sotto);
-/* Il gabbiano passeggia solo negli spazi vuoti: si misurano gli ingombri della pagina e si cercano i corridoi liberi. */
-const posa=tipo==='gabbiano',nidi=document.createElement('div');let posti=[],nido=null;if(posa){nidi.className='nidi';nidi.setAttribute('aria-hidden','true');if(getComputedStyle(root).position==='static')root.style.position='relative';root.prepend(nidi);
+/* Ogni personaggio passeggia solo negli spazi vuoti: si misurano gli ingombri della pagina e si cercano i corridoi liberi. */
+const posa=true,nidi=document.createElement('div');let posti=[],nido=null;if(posa){nidi.className='nidi';nidi.setAttribute('aria-hidden','true');if(getComputedStyle(root).position==='static')root.style.position='relative';root.prepend(nidi);
 fogli.textContent+='.nidi{position:absolute;left:0;top:0;width:0;height:0;z-index:1;pointer-events:none}.nidi>span{position:absolute;left:0;top:0;display:block;will-change:transform}.nidi i{display:block;transform:scale(0);transform-origin:50% 100%;transition:transform .16s ease-in}.nidi .qui i{transform:none;transition:transform .42s .14s cubic-bezier(.2,.9,.25,1.25)}.nidi b{display:block;overflow:visible}.nidi svg{display:block;width:100%;overflow:visible}'}
 function cova(){nidi.replaceChildren();posti=[];nido=null;const m=largo?20:9,O=[],metti=(r,su=0)=>{if(r.width>1&&r.height>1)O.push([r.left-X0-m,r.top+scrollY-m-su,r.right-X0+m,r.bottom+scrollY+m])};
-for(const e of root.querySelectorAll('img,video,button,.schermo6,.qui6,.tel6,svg.dis')){if(!vede(e)||e.closest('.lunga,.compagno,.nidi'))continue;if(e.matches('svg'))e.querySelectorAll('path').forEach((p)=>metti(p.getBoundingClientRect()));else metti(e.getBoundingClientRect())}
+for(const e of root.querySelectorAll('img,video,button,.schermo6,.qui6,.tel6,.mare,.lenze,.mappa .campo,svg')){if(!vede(e)||e.closest('.lunga,.compagno,.nidi'))continue;if(e.matches('svg'))e.querySelectorAll('path').forEach((p)=>metti(p.getBoundingClientRect()));else metti(e.getBoundingClientRect())}
 const g=document.createRange(),w=document.createTreeWalker(root,4);let n;while(n=w.nextNode()){const p=n.parentElement;if(!n.data.trim()||p.closest('style,script'))continue;g.selectNodeContents(n);const su=p.closest('.capo .stretto')?.18:0;for(const r of g.getClientRects())metti(r,r.height*su)}
 const f=[...orig.querySelectorAll('path')].map((p)=>p.getBBox()),b=orig.viewBox.baseVal,bx=Math.min(...f.map((r)=>r.x)),by=Math.min(...f.map((r)=>r.y)),bw=Math.max(...f.map((r)=>r.x+r.width))-bx,bh=Math.max(...f.map((r)=>r.y+r.height))-by;
-const giu=su(document.querySelector('footer')).y,base=L*bw/b.width;let y0=casa.y+casa.h;
+const giu=tipo==='disco'?su(document.querySelector('#disco')).y:su(document.querySelector('footer')).y,base=L*bw/b.width;let y0=casa?casa.y+casa.h:su(document.querySelector('#scelte')).y;
 while(y0<giu){let top=null;for(let y=y0;y<y0+H*.62;y+=10)for(const z of[1,.8,.62,.48]){const pw=base*z,ph=pw*bh/bw;if(y+ph>giu)continue;let x=m;const q=O.filter((o)=>o[1]<y+ph&&o[3]>y).sort((a,b)=>a[0]-b[0]),prova=(a,c)=>{if(c-a<pw+4)return;const v=z*1000+Math.min(c-a-pw,W*.45);if(!top||v>top.v+1)top={v,x0:a,x1:c-pw,y,w:pw,h:ph}};
 for(const o of q){prova(x,Math.min(o[0],W-m));x=Math.max(x,o[2])}prova(x,W-m)}
 if(top){const c=top.x1-top.x0,k=Math.min(c,W*.45);if(c>k)top.x0=posti.length%2?top.x1-k:top.x0;top.x1=top.x0+k;const e=document.createElement('span'),i=document.createElement('i'),d=document.createElement('b'),v=orig.cloneNode(true);v.classList.remove('fermo-fuori');v.setAttribute('viewBox',[bx,by,bw,bh].join(' '));e.style.width=top.w+'px';d.append(v);i.append(d);e.append(i);nidi.append(e);nidi.style.color=getComputedStyle(orig).color;top.e=e;top.d=d;posti.push(top);y0=top.y+top.h+H*.3}else y0+=H*.62}}
-function passeggia(){let p=null,d=1e9;if(s>casa.y+casa.h-H*.12)for(const o of posti){const y=o.y-s;if(y<8||y+o.h>H-8)continue;const k=Math.abs(y+o.h/2-H*.5)-(o===nido?H*.08:0);if(k<d){d=k;p=o}}
+function passeggia(){let p=null,d=1e9;if(!casa||s>casa.y+casa.h-H*.12)for(const o of posti){const y=o.y-s;if(y<8||y+o.h>H-8)continue;const k=Math.abs(y+o.h/2-H*.5)-(o===nido?H*.08:0);if(k<d){d=k;p=o}}
 if(p!==nido){if(nido)nido.e.classList.remove('qui');if(p)p.e.classList.add('qui');nido=p}
-if(!p){centro=null;return}const k=lim((s-p.y+H-p.h)/(H-p.h)),x=mix(p.x0,p.x1,k);p.e.style.transform=`translate(${x}px,${p.y}px)`;p.d.style.transform=`scaleX(${verso?1:-1})`;centro={x:x+p.w/2,y:p.y-s+p.h/2,w:p.w,k:p.h,c:true}}
+if(!p){centro=casa&&casa.y+casa.h>s?{x:casa.x+casa.w/2,y:casa.y-s+casa.h/2,w:casa.w,k:casa.h,c:true}:null;return}const k=lim((s-p.y+H-p.h)/(H-p.h)),x=mix(p.x0,p.x1,k);const z=spinta||{x:0,y:0};p.e.style.transform=`translate(${x+z.x}px,${p.y+z.y}px)`;p.d.style.transform=tipo==='disco'?`rotate(${(x+p.y*.35)/(p.w*Math.PI)*360}deg)`:`scaleX(${verso?1:-1})`;centro={x:x+p.w/2,y:p.y-s+p.h/2,w:p.w,k:p.h,c:true}}
 let W,H,L,h,orig,casa,s0,fine,titoli,lenze,barca,mappa,largo,X0,scritte=[],opaco=1,mete=[],meta=null,centro=null;
 const su=(e)=>{const r=e.getBoundingClientRect();return{x:r.left-X0,y:r.top+scrollY,w:r.width,h:r.height}};
 function misura(){[...document.querySelectorAll('.via')].forEach((e)=>e.classList.remove('via'));
@@ -265,7 +265,7 @@ let giroT=0,occupato=false;
 /* Da dove nasce: dal polpo che nuota, dal polpo finale oppure dal bordo dello schermo. Restituisce una funzione, perché il polpo si muove. */
 const origine=(px,py)=>{const f=[...document.querySelectorAll('.mappa .campo>svg')].find(vede),r=f&&f.getBoundingClientRect();
 if(r&&r.top<innerHeight*.75&&r.bottom>innerHeight*.3)return{g:largo?r.width*.0085:7.5,giu:1,p:()=>{const q=f.getBoundingClientRect();return largo?{x:q.left+q.width*.2,y:q.top+q.height*.61}:{x:q.left+q.width*.5,y:q.top+q.height*.31}}};
-if(tipo==='polpo'&&centro&&centro.c&&centro.y>-centro.k*.3&&centro.y<H+centro.k*.3)return{g:largo?8:6.5,giu:1,p:()=>({x:X0+centro.x,y:centro.y+centro.k*.05})};
+if(tipo==='polpo'&&centro&&centro.c&&centro.y>-centro.k*.3&&centro.y<H+centro.k*.3){let c=centro;return{g:largo?8:6.5,giu:1,p:()=>{c=centro||c;return{x:X0+c.x,y:c.y+c.k*.05}}}};
 const x=px<innerWidth/2?-24:innerWidth+24,y=Math.min(innerHeight-20,py+innerHeight*.2);return{g:largo?17:12,giu:0,p:()=>({x,y})}};
 const rumore=(i,k)=>{const n=Math.sin(i*127.1+k*311.7)*43758.5;return n-Math.floor(n)-.5};
 /* q: quanto è srotolato. La parte raggiunta segue la curva, il resto è arrotolato a chiocciola sulla punta, come fa un polpo vero. */
@@ -293,6 +293,8 @@ window.addEventListener('click',(ev)=>{const e=ev.target.closest&&ev.target.clos
 let arrivo=null;if(!occupato&&!e.target&&!e.hasAttribute('download')&&(e.matches('button')||/^https?:$/.test(e.protocol))){ev.preventDefault();ev.stopImmediatePropagation();occupato=true;arrivo=()=>{occupato=false;e.click()}}else if(occupato&&e.matches('a')&&!e.target&&!e.hasAttribute('download')){ev.preventDefault();return}
 if(!arrivo&&occupato)return;let x=ev.clientX,y=ev.clientY;if(e.matches('.voce')){const q=e.getBoundingClientRect(),z=largo?9:7;x=q.left+z;y=q.top+parseFloat(getComputedStyle(e).fontSize)*.24+z}
 allunga(x,y,e,arrivo)},true);
+/* Cassetti, fusti e porte che si aprono cambiano gli spazi vuoti: si rimisurano. */
+let dopo;window.addEventListener('click',()=>{clearTimeout(dopo);dopo=setTimeout(()=>{if(!agisce)rifai()},900)});
 addEventListener('pageshow',()=>{occupato=false;giroT++;agisce=false;spinta=null;tela.style.display='none'});
 })();
 </script>
