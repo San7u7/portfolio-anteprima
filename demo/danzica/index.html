@@ -1,0 +1,1104 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<title>Danzica, tre giorni</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+/* Un cortometraggio a tocchi: scena 3D a tutto schermo, timbro della data in alto, la frase in basso come un'insegna, il biglietto delle scelte sale dal fondo. */
+:root{--night:#0c1622;--snow:#f2f4f5;--snow2:#e4e9ec;--ink:#0f1a24;--amber:#f0a43a;--amberInk:#7a4a08;--brick:#b4442f;--mute:#56636e;
+ --disp:"Big Shoulders Display","Arial Narrow",system-ui,sans-serif;--body:"Instrument Sans",system-ui,sans-serif;color-scheme:dark}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--night);color:#fff;font-family:var(--body);-webkit-tap-highlight-color:transparent}
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+#scrim{position:fixed;left:0;right:0;bottom:0;height:58vh;pointer-events:none;background:linear-gradient(to top,rgba(6,10,16,.82),rgba(6,10,16,.45) 45%,rgba(6,10,16,0));transition:opacity .6s}
+#top{position:fixed;left:0;right:0;top:0;padding-top:calc(env(safe-area-inset-top,0px) + 14px);padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));display:flex;justify-content:space-between;align-items:flex-start;gap:16px;pointer-events:none}
+#stamp{display:flex;align-items:flex-end;gap:10px;line-height:1}
+#stamp b{font:900 clamp(46px,13vw,68px)/.8 var(--disp);color:var(--amber);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+#stamp span{display:grid;gap:3px;padding-bottom:2px;font:600 14px/1.15 var(--body);color:#fff}
+#stamp span i{font-style:normal;font-weight:400;color:rgba(255,255,255,.78)}
+#segs{display:flex;gap:3px;padding-top:6px}
+#segs i{display:block;width:clamp(8px,2.3vw,18px);height:4px;border-radius:2px;background:rgba(255,255,255,.22);overflow:hidden;position:relative}
+#segs i.leg{width:clamp(4px,1.1vw,9px);background:rgba(255,255,255,.14)}
+#segs i::after{content:"";position:absolute;inset:0;background:var(--amber);transform-origin:left;transform:scaleX(var(--f,0));transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+#line{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));pointer-events:none;user-select:none;-webkit-user-select:none;transition:opacity .5s}
+#line h1{margin:0;max-width:9em;font:900 clamp(56px,16.5vw,118px)/.84 var(--disp);text-transform:uppercase;letter-spacing:-.005em;text-wrap:balance}
+#line p{margin:16px 0 0;max-width:27em;font:400 16px/1.45 var(--body);color:rgba(255,255,255,.9);text-wrap:pretty}
+#line .w{display:inline-block;overflow:hidden;vertical-align:top;padding:.04em .02em .08em;margin:-.04em -.02em -.08em}
+#line .c{display:inline-block;transform:translateY(108%) rotate(7deg) scaleY(1.3);transform-origin:left bottom;transition:transform .8s cubic-bezier(.16,.9,.14,1)}
+#line.on .c{transform:none}
+#line.out .c{transform:translateY(-108%) rotate(-5deg);transition:transform .32s cubic-bezier(.6,0,.8,.3);transition-delay:0s!important}
+#line .sub{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .7s cubic-bezier(.2,.8,.2,1)}
+#line.on .sub{opacity:1;transform:none}
+#line.out .sub{opacity:0;transition-delay:0s!important;transition-duration:.25s}
+.ph{margin:4px 0 0;border-radius:14px;overflow:hidden;position:relative;aspect-ratio:16/9;max-width:100%;background:var(--snow2)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph figcaption{position:absolute;left:10px;bottom:10px;font:600 13px var(--body);background:rgba(15,26,36,.78);color:#fff;border-radius:99px;padding:4px 10px}
+body.sheet-open #line,body.sheet-open #scrim{opacity:0}
+#hint{position:fixed;right:max(20px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 40px);font:500 13px var(--body);color:rgba(255,255,255,.85);pointer-events:none;transition:opacity .6s;animation:pulse 2.4s ease-in-out infinite}
+#hint.off{opacity:0;animation:none}
+@keyframes pulse{50%{opacity:.4}}
+#load{position:fixed;inset:0;display:grid;place-content:center;background:var(--night);font:800 34px var(--disp);letter-spacing:.02em;text-transform:uppercase;color:var(--amber);transition:opacity .8s}
+#load.off{opacity:0;pointer-events:none}
+
+/* il biglietto */
+#sheet{z-index:10;position:fixed;left:0;right:0;bottom:0;max-height:min(70vh,660px);overflow:auto;overscroll-behavior:contain;background:var(--snow);color:var(--ink);border-radius:22px 22px 0 0;padding:0 max(20px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));transform:translateY(105%);transition:transform .7s cubic-bezier(.2,.8,.2,1);box-shadow:0 -24px 60px rgba(0,0,0,.4)}
+#sheet.on{transform:none}
+#sheet .head{position:sticky;top:0;background:var(--snow);padding-top:12px;padding-bottom:12px;z-index:1}
+#sheet .grip{width:42px;height:5px;border-radius:3px;background:#c7cfd4;margin:0 auto 12px}
+#sheet .k{font:600 14px/1.3 var(--body);color:var(--brick)}
+#sheet h2{margin:4px 0 0;font:800 clamp(28px,8vw,38px)/.95 var(--disp);text-transform:uppercase;text-wrap:balance}
+.opts{display:grid;gap:6px;margin:6px 0 0;padding:0;list-style:none}
+.opt{all:unset;box-sizing:border-box;display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:3px 12px;align-items:center;width:100%;padding:14px 14px;border-radius:14px;background:var(--snow2);cursor:pointer;transition:background .25s,transform .15s}
+.opt:active{transform:scale(.985)}
+.opt:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.opt .dot{width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px var(--ink);display:grid;place-items:center;transition:background .25s,box-shadow .25s}
+.opt.sq .dot{border-radius:6px}
+.opt[aria-checked=true]{background:#fbe3bd}
+.opt[aria-checked=true] .dot{background:var(--amber);box-shadow:inset 0 0 0 2px var(--amber)}
+.opt[aria-checked=true] .dot::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--ink)}
+.opt.sq[aria-checked=true] .dot::after{border-radius:2px}
+.opt .t{font:600 17px/1.25 var(--body)}
+.opt .m{grid-column:2/4;font:400 14.5px/1.45 var(--body);color:var(--mute)}
+.opt.ok{background:#d9ecd8}.opt.no{opacity:.5}
+.links{grid-column:2/4;display:flex;gap:16px;margin-top:4px;font:600 14px var(--body)}
+.links a{color:var(--amberInk);text-underline-offset:3px}
+.tag{display:inline-block;font:600 12px var(--body);background:var(--amber);color:var(--ink);border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+.reveal{margin:14px 0 0;font:400 16px/1.5 var(--body)}
+.reveal b{color:var(--brick)}
+.note{margin:12px 0 0;font:400 14px/1.5 var(--body);color:var(--mute)}
+.row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;flex:1 1 150px;text-align:center;padding:15px 20px;font:600 16px var(--body);background:var(--amber);color:var(--ink);border-radius:99px;min-height:50px;transition:transform .15s,filter .2s}
+.btn:hover{filter:brightness(1.05)}.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--snow2)}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+/* luccichii: segreti nascosti nelle scene */
+#shine{all:unset;position:fixed;z-index:5;width:56px;height:56px;margin:-28px 0 0 -28px;display:grid;place-items:center;cursor:pointer;opacity:0;transform:scale(.3);transition:opacity .5s,transform .5s cubic-bezier(.2,1.6,.4,1);pointer-events:none}
+#shine.on{opacity:1;transform:none;pointer-events:auto}
+#shine::before{content:"";position:absolute;inset:6px;border-radius:50%;background:radial-gradient(circle,rgba(255,214,140,.75),rgba(240,164,58,.25) 45%,rgba(240,164,58,0) 70%);animation:glow 1.6s ease-in-out infinite}
+#shine svg{width:30px;height:30px;position:relative;filter:drop-shadow(0 0 6px #ffd08a);animation:twinkle 1.6s ease-in-out infinite}
+#shine:focus-visible{outline:3px solid var(--amber);border-radius:50%}
+#shine .lbl{position:absolute;top:50px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 13px var(--body);color:#ffe3b5;text-shadow:0 1px 6px #000}
+@keyframes glow{50%{transform:scale(1.35);opacity:.55}}
+@keyframes twinkle{0%,100%{transform:rotate(0) scale(1)}50%{transform:rotate(45deg) scale(.78)}}
+#gemc{position:fixed;right:max(20px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 64px);font:600 13px var(--body);color:#ffe3b5;background:rgba(12,22,34,.55);border-radius:99px;padding:4px 10px;pointer-events:none;transition:transform .4s cubic-bezier(.2,1.6,.4,1)}
+#gemc.pop{transform:scale(1.3)}
+.gemic{font-size:52px;line-height:1;margin:6px 0 0}
+.gl{display:grid;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.gl li{background:var(--snow2);border-radius:14px;padding:10px 12px;font:400 14.5px/1.45 var(--body)}
+.gl li b{display:block;font:600 15.5px/1.3 var(--body)}
+.gl li.miss{background:transparent;box-shadow:inset 0 0 0 2px var(--snow2);color:var(--mute)}
+@media (prefers-reduced-motion:reduce){#shine::before,#shine svg{animation:none}}
+#pcard{all:unset;position:fixed;z-index:4;left:max(20px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 100px);width:min(58vw,300px);aspect-ratio:3/2;border-radius:12px;overflow:hidden;border:3px solid #fff;box-shadow:0 12px 30px rgba(0,0,0,.5);cursor:pointer;opacity:0;transform:translateY(-12px) rotate(-2.5deg);transition:opacity .5s,transform .6s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
+#pcard.on{opacity:1;transform:rotate(-2.5deg);pointer-events:auto}
+#pcard img{width:100%;height:100%;object-fit:cover;display:block}
+#pcard .pc-n{position:absolute;right:8px;bottom:8px;background:rgba(12,22,34,.78);color:#fff;font:600 12.5px var(--body);border-radius:99px;padding:4px 9px}
+body.sheet-open #pcard{opacity:0;pointer-events:none}
+#map{position:fixed;z-index:4;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 96px);max-width:460px;border-radius:14px;overflow:hidden;background:#f1f3f4;box-shadow:0 10px 28px rgba(0,0,0,.45);opacity:0;transform:translateY(-10px);transition:opacity .5s,transform .5s;pointer-events:none}
+#map.on{opacity:1;transform:none}
+#map svg{display:block;width:100%;height:auto;aspect-ratio:340/150}
+.mchips{position:absolute;left:8px;top:8px;right:8px;display:flex;flex-wrap:wrap;gap:6px}
+.mc{background:#fff;color:#3c4043;border-radius:99px;padding:3px 10px;font:400 12.5px var(--body);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.mc b{font-weight:600;color:#1a73e8}.mc.on{box-shadow:0 0 0 2px #1a73e8,0 1px 3px rgba(0,0,0,.25)}
+.gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:6px -20px 0;padding:0 20px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.gal::-webkit-scrollbar{display:none}
+.gal figure{flex:0 0 86%;scroll-snap-align:center;margin:0;border-radius:14px;overflow:hidden;position:relative;aspect-ratio:4/3;background:var(--snow2)}
+.gal img{width:100%;height:100%;object-fit:cover;display:block}
+.gal figcaption{position:absolute;left:10px;bottom:10px;right:56px;font:600 13px/1.3 var(--body);background:rgba(15,26,36,.8);color:#fff;border-radius:10px;padding:5px 10px;width:fit-content}
+.gal .gn{position:absolute;right:10px;bottom:10px;font:600 12px var(--body);background:rgba(15,26,36,.8);color:#fff;border-radius:99px;padding:4px 8px}
+.note.cr{font-size:12px}
+.rate{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.rate span{background:var(--snow2);border-radius:12px;padding:8px 12px;font:400 13.5px/1.3 var(--body)}
+.rate b{display:block;font:800 24px/1 var(--disp);color:var(--ink)}.rate b i{font-style:normal;color:var(--amber)}
+blockquote{margin:10px 0 0;padding:0 0 0 12px;border-left:3px solid var(--amber);font:400 15.5px/1.45 var(--body)}
+.warn{margin:12px 0 0;background:#fde2dc;color:#7a2416;border-radius:12px;padding:10px 12px;font:600 14.5px/1.45 var(--body)}
+.hrs{margin:12px 0 0;font:400 15px/1.45 var(--body)}.hrs b{font-weight:600}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.yn .opt{grid-template-columns:26px 1fr}
+.book{margin:12px 0 0;background:#fbe3bd;border-radius:14px;padding:12px 14px}
+.book .k{color:var(--amberInk)!important}
+.book select{font:600 16px var(--body);padding:10px;border-radius:10px;border:2px solid #e8c48c;background:#fff;color:var(--ink);margin:6px 6px 0 0}
+#map{pointer-events:auto;background:#fff}
+#map .mwrap{position:relative}
+.dirs{list-style:none;margin:0;padding:6px 12px 2px;counter-reset:d;max-height:30vh;overflow:auto}
+.dirs li{counter-increment:d;display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start;padding:6px 0;font:400 13.5px/1.35 var(--body);color:#5f6368;border-bottom:1px solid #eceff1;transition:color .3s}
+.dirs li::before{content:counter(d);display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#e8eaed;color:#3c4043;font:600 11px var(--body)}
+.dirs li.now{color:#202124;font-weight:600}.dirs li.now::before{background:#1a73e8;color:#fff}
+.dirs li.done{color:#9aa0a6}.dirs li.done::before{background:#c6dafc;color:#1a73e8}
+.mgo{display:flex;gap:8px;padding:8px 12px 10px}
+.mgo a{flex:1;text-align:center;text-decoration:none;font:600 13.5px var(--body);color:#fff;background:#1a73e8;border-radius:99px;padding:9px 10px}
+.sendrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sendrow .btn{flex:1 1 140px;padding:12px 14px;min-height:44px;font-size:15px}
+.engmsg{white-space:pre-wrap;font:400 14px/1.45 var(--body);background:#fff;border-radius:12px;padding:10px 12px;margin:8px 0 0;user-select:text;-webkit-user-select:text}
+.book input{box-sizing:border-box;font:400 16px var(--body);padding:10px;border-radius:10px;border:2px solid #e8c48c;background:#fff;color:var(--ink);margin:6px 6px 0 0;width:min(100%,220px)}
+/* navigatore a schermo intero */
+#nav{position:fixed;inset:0;z-index:20;background:#eef0f1;opacity:0;pointer-events:none;transition:opacity .45s;overflow:hidden;touch-action:none}
+#nav.on{opacity:1;pointer-events:auto}
+#navc{position:absolute;left:-20%;width:140%;top:-62%;height:182%;transform:perspective(900px) rotateX(32deg);transform-origin:50% 72%}
+.nbar{position:absolute;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 10px);display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;background:#0b7a4b;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.nbar .nic{font:700 34px/1 system-ui;text-align:center}
+.nbar b{display:block;font:700 20px/1.2 var(--body)}
+.nbar span{display:block;margin-top:2px;font:500 14px/1.3 var(--body);opacity:.9}
+.nbot{position:absolute;left:0;right:0;bottom:0;background:#fff;color:#202124;border-radius:18px 18px 0 0;padding:14px max(16px,env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));box-shadow:0 -4px 16px rgba(0,0,0,.15);display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center}
+.nbot .eta{font:700 22px/1.1 var(--body);color:#188038}
+.nbot .rem{font:400 14px/1.3 var(--body);color:#5f6368}
+.nbot .nbtns{grid-column:1/3;display:flex;gap:8px}
+.nbot a,.nbot button{all:unset;box-sizing:border-box;flex:1;text-align:center;cursor:pointer;font:600 15px var(--body);border-radius:99px;padding:12px;min-height:46px}
+.nbot a{background:#e8f0fe;color:#1a73e8}
+.nbot button{background:#1a73e8;color:#fff}
+.nbot .street{grid-column:1/3;font:500 13px var(--body);color:#5f6368}
+.nhint{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);text-align:center;font:500 12.5px var(--body);color:#5f6368;text-shadow:0 1px 0 #fff}
+#mapre{all:unset;position:fixed;z-index:5;left:max(16px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 96px);background:#1a73e8;color:#fff;font:600 14px var(--body);border-radius:99px;padding:10px 14px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.35);display:none}
+#mapre.on{display:block}
+body.sheet-open #mapre{display:none}
+#flash{position:fixed;inset:0;z-index:3;background:#fff;opacity:0;pointer-events:none}
+#startb{all:unset;box-sizing:border-box;position:fixed;z-index:6;left:max(20px,env(safe-area-inset-left,0px));right:max(20px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 28px);margin:0 auto;max-width:420px;text-align:center;cursor:pointer;font:900 30px/1 var(--disp);letter-spacing:.06em;text-transform:uppercase;background:var(--amber);color:var(--ink);border-radius:99px;padding:20px;box-shadow:0 10px 30px rgba(240,164,58,.45);opacity:0;transform:translateY(30px) scale(.9);transition:opacity .5s,transform .6s cubic-bezier(.2,1.5,.4,1);pointer-events:none}
+#startb.on{opacity:1;transform:none;pointer-events:auto;animation:breathe 2.4s ease-in-out 1s infinite}
+@keyframes breathe{50%{transform:scale(1.04)}}
+body.intro-ready #line{bottom:calc(env(safe-area-inset-bottom,0px) + 112px)}
+.msg{white-space:pre-wrap;font:400 14px/1.5 var(--body);background:var(--snow2);border-radius:14px;padding:14px;margin:14px 0 0;user-select:text;-webkit-user-select:text;max-height:32vh;overflow:auto}
+textarea{box-sizing:border-box;width:100%;margin-top:8px;min-height:70px;font:400 16px/1.4 var(--body);color:var(--ink);background:#fff;border:2px solid var(--snow2);border-radius:14px;padding:12px}
+textarea:focus-visible{outline:3px solid var(--amber)}
+label.k{display:block;margin-top:16px}
+#copied{font:400 14px var(--body);color:var(--mute);min-height:1.4em;margin-top:8px}
+@media (prefers-reduced-motion:reduce){#line .c,#line .sub{transition:opacity .3s!important;transform:none!important}#hint{animation:none}#sheet{transition:none}}
+</style>
+
+<canvas id="stage" aria-label="Presentazione del viaggio a Danzica: tocca per andare avanti, tocca il bordo sinistro per tornare indietro"></canvas>
+<div id="scrim"></div>
+<div id="top"><div id="stamp"><b id="day">28</b><span><span id="dname">sabato</span><i id="place">Długi Targ</i></span></div><div id="segs"></div></div>
+<div id="hint">tocca o scorri</div>
+<button id="shine" aria-label="Qualcosa luccica: toccalo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" fill="#fff4dc"/></svg><span class="lbl"></span></button>
+<div id="gemc"></div>
+<div id="map"></div>
+<button id="mapre">🗺 Rivedi il percorso</button>
+<div id="nav" aria-label="Navigazione del tragitto"><canvas id="navc"></canvas><div class="nbar"><div class="nic" id="nic">↑</div><div><b id="ntx"></b><span id="nsub"></span></div></div><p class="nhint">Scorri in su per andare avanti, in giù per tornare indietro</p><div class="nbot"><div><div class="eta" id="neta"></div><div class="rem" id="nrem"></div></div><div class="rem" id="nmode"></div><div class="street" id="nst"></div><div class="nbtns"><a id="ngm" target="_blank" rel="noopener">Apri in Google Maps</a><button id="nx">Chiudi</button></div></div></div>
+<button id="pcard" aria-label="Guarda le foto di questo posto"><img alt=""><span class="pc-n"></span></button>
+<div id="line" aria-live="polite"></div>
+<section id="sheet" aria-live="polite"></section>
+<div id="flash"></div><button id="startb">Start</button>
+<div id="load">Danzica</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{
+const T=THREE;
+const C=h=>new T.Color(h).convertSRGBToLinear();
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const sstep=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+const lerp=(a,b,t)=>a+(b-a)*t;
+const V=(x,y,z)=>new T.Vector3(x,y,z);
+let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+
+/* ================= CONTENUTI ================= */
+const QUIZ={
+ gold:{q:"Nel Goldwasser, il liquore di Danzica, galleggiano scaglie d'oro. Da dove vengono, secondo la leggenda?",o:["Dal tesoro di un re svedese","Dalle monete gettate nella fontana del Nettuno","Dall'ambra del Baltico"],ok:1,r:"Il Nettuno, stufo delle monete nella sua fontana, colpì l'acqua col tridente: le monete andarono in pezzi e finirono nel liquore. Il Goldwasser si fa a Danzica dalla fine del Cinquecento."},
+ crane:{q:"Come sollevava i carichi la Gru, nel Quattrocento?",o:["Con un argano tirato dai cavalli","Con uomini che camminavano dentro grandi ruote di legno","Con la corrente del fiume"],ok:1,r:"Dentro ci sono ancora le ruote: gli operai ci camminavano come criceti e alzavano fino a 2 tonnellate. Serviva anche a montare gli alberi delle navi."},
+ pier:{q:"Quanto è lungo il molo di Sopot?",o:["211 metri","511 metri","1.011 metri"],ok:1,r:"Poco più di 511 metri: è il molo in legno più lungo d'Europa. D'estate l'ingresso si paga, d'inverno di solito no."}
+};
+const CHOICE={
+ market:{q:"Quante sere al mercatino?",o:[["sab","Sabato sera","Dopo la città vecchia, prima di cena"],["due","Sabato e domenica","Domenica al rientro dalle foche, con le luci già accese"],["ogni","Ogni volta che ci passiamo","È in centro, a due passi da tutto"]],lab:{sab:"sabato sera",due:"sabato e domenica sera",ogni:"ogni volta che ci passiamo"},r:{sab:"Sabato sera, allora. Andateci appena fa buio, verso le quattro e mezza.",due:"Due sere. Domenica tornate da Hel con il buio: scendete in centro e siete già al mercatino.",ogni:"Ogni volta. Targ Węglowy è tra la stazione e la Strada Reale: ci passate comunque."}},
+ seals:{q:"Domenica, dove andate a vedere le foche?",o:[["hel","Hel, al Fokarium","Le foche si vedono di sicuro. Però sono 2–2½ ore di treno per andare"],["mewia","Mewia Łacha","Foche libere sulla sabbia, alla foce della Vistola. Un'ora di autobus più una camminata, e non è garantito vederle"],["no","Niente foche","Domenica con calma a Danzica"]],lab:{hel:"Hel, al Fokarium",mewia:"Mewia Łacha, foche libere",no:"niente foche, domenica a Danzica"},r:{hel:"Hel. Prendete un treno verso le 8: al Fokarium arrivate per il pasto delle 11.",mewia:"Mewia Łacha. Portate un binocolo e scarpe da sabbia: la torretta è alla fine del sentiero.",no:"Domenica a Danzica. C'è tempo per il Museo della Seconda guerra mondiale, lunedì è chiuso."}},
+ sopot:{q:"Sopot, quando?",o:[["lun","Lunedì mattina, presto","Treno verso le 9, al molo per le 9:30. Alle 12 si torna"],["sab","Sabato pomeriggio","Al posto di Santa Maria, prima del mercatino"]],lab:{lun:"lunedì mattina presto, poi aeroporto",sab:"sabato pomeriggio"},r:{lun:"Lunedì mattina. Il molo vuoto è il momento migliore. Per l’aeroporto: SKM fino a Gdańsk Wrzeszcz, poi il treno PKM, circa un’ora col cambio. Ai controlli entro le 13:15.",sab:"Sabato pomeriggio. Andate subito dopo pranzo: alle quattro è buio, e la sera tornate in tempo per il mercatino."}}
+};
+/* i tragitti tra un posto e l'altro: si percorre la strada, poi piedi o taxi */
+const LEGS={
+ l1:{from:'Nettuno',to:'la Gru',day:'28',dname:'sabato',place:'a piedi',night:false,seed:61,sign:'ŻURAW',
+  text:'Sei minuti a piedi.',small:'Dal Nettuno si passa sotto la Porta Verde e si gira a sinistra sul fiume: circa 450 metri. Qui il taxi non serve, è tutto pedonale.',end:'Ecco la Gru.'},
+ l2:{from:'la Gru',to:'il mercatino',day:'28',dname:'sabato',place:'a piedi',night:true,seed:67,sign:'TARG WĘGLOWY',
+  text:'Dieci minuti a piedi.',small:'Dalla Gru a Santa Maria per via Mariacka, poi lungo via Długa fino a Targ Węglowy: circa 900 metri, tutto pedonale.',end:'Si sentono già le casette.'},
+ cena:{from:'il mercatino',to:'Mandu',day:'28',dname:'sabato',place:'verso cena',night:true,seed:71,sign:'MANDU',
+  text:'A cena.',small:'Mandu è in via Elżbietańska, accanto alla stazione: dal mercatino sono circa 700 metri.',
+  q:'Dal mercatino a Mandu, come andate?',o:[['piedi','A piedi · 9 minuti','Si passa davanti alla stazione. Gratis, e si smaltisce il vin brulé'],['taxi','Taxi · 4 minuti','Circa 15–20 zł con Bolt o Uber. Per così poco conviene camminare']]},
+ hel:{from:'il centro',to:'la stazione',day:'29',dname:'domenica',place:'verso il treno',night:false,seed:73,sign:'GDAŃSK GŁÓWNY',
+  text:'Domenica, in stazione.',small:'Il treno per Hel parte da Gdańsk Główny. Dalla Strada Reale sono circa 1,2 km.',
+  q:'Alla stazione come andate?',o:[['piedi','A piedi · 15 minuti','Gratis. Alle 7:30 il centro è vuoto'],['taxi','Taxi · 5 minuti','Circa 20–25 zł con Bolt o Uber. Comodo se piove o fa molto freddo']]},
+ sopot:{from:'Danzica',to:'Sopot',day:'30',dname:'lunedì',place:'verso Sopot',night:false,seed:79,sign:'SKM',
+  text:'Lunedì, verso Sopot.',small:'Da Danzica a Sopot sono circa 12 km.',
+  q:'Per Sopot, come andate?',o:[['treno','Treno SKM · 20 minuti','Da Gdańsk Główny (15 minuti a piedi dal centro). Pochi złoty, passa ogni 10–15 minuti'],['taxi','Taxi diretto · 25 minuti','Circa 60–80 zł con l’app, dalla porta dell’albergo al molo']]},
+ volo:{from:'Sopot',to:'l’aeroporto',day:'30',dname:'lunedì',place:'verso il volo',night:false,seed:83,sign:'LOTNISKO',
+  text:'Lunedì, all’aeroporto.',small:'Il volo è alle 15:15: ai controlli entro le 13:15.',
+  q:'Da Sopot all’aeroporto, come andate?',o:[['treno','Treno · circa 1 ora','SKM fino a Gdańsk Wrzeszcz, poi PKM fino all’aeroporto. Pochi złoty, ma c’è un cambio: partite entro le 12'],['taxi','Taxi · 25–30 minuti','Circa 70–90 zł con l’app. Nessun cambio con le valigie: partite verso le 12:30']]}
+};
+const LEGEND={piedi:['A piedi, allora.','Strada dritta, a passo tranquillo.'],treno:['In treno, allora.','Biglietti alla macchinetta o sull’app SKM. Timbrate quelli di carta.'],taxi:['In taxi, allora.','Chiamatelo con Bolt o Uber: il prezzo lo vedete prima di confermare.']};
+Object.entries(LEGS).forEach(([k,l])=>{if(l.o)CHOICE[k]={q:l.q,o:l.o,lab:Object.fromEntries(l.o.map(o=>[o[0],o[1]])),r:Object.fromEntries(l.o.map(o=>[o[0],LEGEND[o[0]].join(' ')]))}});
+const CHECK={q:"Al mercatino, cosa assaggiate?",items:[["grz","Grzaniec","Il vin brulé polacco, caldo nella tazza"],["pie","Pierniki","Il pan di zenzero. Quelli di Toruń sono i più famosi"],["osc","Oscypek","Formaggio di pecora affumicato, alla griglia con i mirtilli rossi"],["kie","Kiełbasa","La salsiccia alla griglia, con pane e senape"],["gol","Goldwasser","Il liquore con l'oro. Si trova nei negozi del centro"]]};
+const FOOD=[
+ {n:"Mandu",g:1,d:"I pierogi più amati della città, classici e creativi. Il sabato sera meglio arrivare presto.",a:"Elżbietańska 4/8",q:"Pierogarnia Mandu Elzbietanska 4/8 Gdansk",img:"foto/mandu.jpg",dish:"Pierogi",cr:"Deror_avi, CC BY-SA 3.0",col:"#c8553d",door:"#1f3b2d"},
+ {n:"Drukarnia",g:1,d:"Caffè e colazione in una vecchia tipografia, in via Mariacka.",a:"Mariacka 36",q:"Drukarnia Mariacka 36 Gdansk",img:"foto/drukarnia.jpg",dish:"Flat white",cr:"GeorgeMichaelFarewell, CC BY-SA 4.0",col:"#e6c79c",door:"#2b2b2e"},
+ {n:"Bar Mleczny Neptun",d:"Il «bar del latte», la mensa popolare: zuppe, pierogi e cotolette a pochi złoty.",a:"Długa 33/34",q:"Bar Mleczny Neptun Gdansk",img:"foto/neptun.jpg",dish:"Kotlet schabowy, la cotoletta polacca",cr:"Silar, CC BY-SA 3.0",col:"#3e7c7a",door:"#7a2a22"},
+ {n:"Gdański Bowke",d:"Cucina della Pomerania sul fiume: aringhe, żurek, birra locale.",a:"Długie Pobrzeże 11",q:"Gdanski Bowke Gdansk",img:"foto/bowke.jpg",dish:"Żurek, la zuppa acida di segale",cr:"Toitoinebzh, CC BY-SA 3.0",col:"#e0b04a",door:"#23364d"},
+ {n:"Pierogarnia u Dzika",d:"L'altra pierogarnia del centro storico, se da Mandu c'è coda.",a:"Piwna 59/60",q:"Pierogarnia u Dzika Gdansk",img:"foto/dzik.jpg",dish:"Pierogi ruskie, patate e formaggio",cr:"Maksym Kozlenko, CC BY-SA 4.0",col:"#7a9a5b",door:"#5a2a1c"},
+ {n:"Montownia",d:"Mercato coperto con tante cucine, nei vecchi cantieri navali. Ognuno sceglie la sua.",a:"Cantieri navali",q:"Montownia Gdansk",img:"foto/montownia.jpg",dish:"Zapiekanka, il panino gratinato da strada",cr:"MichalPL, CC BY-SA 4.0",col:"#b9473f",door:"#1d2a33"}
+];
+let A={quiz:{},taste:[],note:"",gems:[],venues:{}};
+try{const s=JSON.parse(localStorage.getItem('danzica3d')||'null');if(s&&s.quiz&&s.taste)A=s}catch(e){}
+if(!Array.isArray(A.gems))A.gems=[];if(!A.venues||typeof A.venues!=='object')A.venues={};
+const save=()=>{try{localStorage.setItem('danzica3d',JSON.stringify(A))}catch(e){}};
+const maps=q=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
+function message(){
+ const L=["Danzica, 28–30 novembre: il nostro piano.","","Arrivo: venerdì notte alle 00:30. Partenza: lunedì 30 alle 15:15, in aeroporto entro le 13:15.",""];
+ L.push("Sabato: Drukarnia (Mariacka 36), Strada Reale, la Gru, Santa Maria, mercatino, cena da Mandu (Elżbietańska 4/8).");
+ L.push("Mercatino: "+(A.market?CHOICE.market.lab[A.market]:"da decidere"));
+ L.push("Domenica: "+(A.seals?CHOICE.seals.lab[A.seals]:"da decidere"));
+ L.push("Sopot: "+(A.sopot?CHOICE.sopot.lab[A.sopot]:"da decidere"));
+ const legs=Object.keys(LEGS).filter(k=>LEGS[k].o&&A[k]).map(k=>LEGS[k].from+" → "+LEGS[k].to+": "+CHOICE[k].lab[A[k]]);
+ if(legs.length)L.push("","Spostamenti:",...legs.map(x=>"· "+x),"");
+ if(A.taste.length)L.push("Da assaggiare: "+CHECK.items.filter(i=>A.taste.includes(i[0])).map(i=>i[1]).join(", "));
+ const n=Object.keys(A.quiz).length,ok=Object.keys(A.quiz).filter(k=>A.quiz[k]===QUIZ[k].ok).length;if(n)L.push("Quiz: "+ok+" su "+n);
+ const vs=Object.keys(A.venues).filter(i=>A.venues[i].go==="si");if(vs.length){L.push("","Dove mangiamo:");vs.forEach(i=>{const c=A.venues[i];L.push("· "+FOOD[i].n+" ("+FOOD[i].a+"): "+DAYS[c.day][0]+" alle "+c.t+(VI[i].telL?", tel. "+VI[i].telL:""))})}
+ if(A.gems.length)L.push("Luccichii trovati: "+A.gems.length+" su "+GEMS.length);
+ if(A.note&&A.note.trim())L.push("",A.note.trim());
+ return L.join("\n");
+}
+
+/* ================= RUMORE ================= */
+function hash(x,y,z){let h=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return h-Math.floor(h)}
+function vnoise(x,y,z){const ix=Math.floor(x),iy=Math.floor(y),iz=Math.floor(z),fx=x-ix,fy=y-iy,fz=z-iz;
+ const u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),w=fz*fz*(3-2*fz);let r=0;
+ for(let a=0;a<2;a++)for(let b=0;b<2;b++)for(let c=0;c<2;c++){r+=hash(ix+a,iy+b,iz+c)*(a?u:1-u)*(b?v:1-v)*(c?w:1-w)}return r*2-1}
+function fbm(x,y,z,o=4){let s=0,a=.5,f=1;for(let i=0;i<o;i++){s+=a*vnoise(x*f,y*f,z*f);f*=2.03;a*=.5}return s}
+
+/* ================= RENDERER ================= */
+const cv=document.getElementById('stage');
+const R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
+let DPR=Math.min(2,window.devicePixelRatio||1);R.setPixelRatio(DPR);
+let W=innerWidth,H=innerHeight;
+const rtOpt={type:T.HalfFloatType,depthBuffer:true};
+const rtA=new T.WebGLRenderTarget(W*DPR,H*DPR,rtOpt),rtB=new T.WebGLRenderTarget(W*DPR,H*DPR,rtOpt);
+/* transizione: un frontone a gradini delle case di Danzica che si apre dal basso; neve disegnata sopra */
+const post=new T.ShaderMaterial({uniforms:{A:{value:null},B:{value:null},p:{value:0},t:{value:0},asp:{value:W/H},sA:{value:0},sB:{value:0}},
+ vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+ fragmentShader:`varying vec2 v;uniform sampler2D A,B;uniform float p,t,asp,sA,sB;
+ vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+ float h(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}
+ float gable(vec2 q,float s){float d=1e3;for(int i=0;i<5;i++){float fi=float(i);float hw=s*(.62-.12*fi);float top=s*(.55+.32*fi);
+   d=min(d,max(abs(q.x)-hw,q.y-top));}return max(d,-q.y-1.);}
+ float snow(vec2 uv,float tt){float s=0.;for(int i=0;i<3;i++){float fi=float(i);float sc=7.+fi*6.;
+   vec2 g=uv*vec2(asp,1.)*sc;g.y+=tt*(.55+.35*fi);g.x+=sin(tt*.4+fi*2.+g.y*.3)*.35;
+   vec2 id=floor(g);vec2 f=fract(g)-.5;float r=h(id+fi*17.);vec2 o=vec2(r-.5,fract(r*13.)-.5)*.7;
+   float rad=.07-.018*fi;s+=smoothstep(rad,rad*.2,length(f-o))*step(.45,r)*(.9-.2*fi);}return s;}
+ void main(){
+   vec3 a=texture2D(A,v).rgb;
+   vec2 q=(v-vec2(.5,0.))*vec2(asp,1.);
+   float s=pow(p,1.7)*2.6;
+   vec2 vb=.5+(v-.5)*(1.-.1*(1.-p));
+   vec3 b=texture2D(B,vb).rgb;
+   float d=gable(q,s);
+   float m=p>0.?1.-smoothstep(-.003,.003,d):0.;if(p>=1.)m=1.;
+   float rim=(p>0.&&p<1.)?exp(-abs(d)*80.)*1.1*(1.-p):0.;
+   vec3 c=mix(a,b,m)+vec3(1.,.66,.25)*rim;
+   c=aces(c*1.08);c=pow(c,vec3(1./2.2));
+   float sn=mix(sA,sB,m);c=mix(c,vec3(.96,.98,1.),clamp(snow(v,t)*sn,0.,1.)*.85);
+   float vg=smoothstep(1.2,.35,length((v-.5)*vec2(asp,1.)*1.25));c*=mix(.78,1.,vg);
+   c+=(h(v*900.+fract(t*7.))-.5)*.03;
+   gl_FragColor=vec4(c,1.);}`,depthTest:false,depthWrite:false});
+const postScene=new T.Scene(),postCam=new T.OrthographicCamera(-1,1,1,-1,0,1);
+postScene.add(new T.Mesh(new T.PlaneGeometry(2,2),post));
+
+/* ================= PEZZI COMUNI ================= */
+function skyDome(top,hz,sunDir,sunCol,glow){
+ const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{T:{value:new T.Vector3(...top.map(x=>Math.pow(x,2.2)))},Hz:{value:new T.Vector3(...hz.map(x=>Math.pow(x,2.2)))},sd:{value:sunDir.clone().normalize()},sc:{value:new T.Vector3(...sunCol)},gl:{value:glow||60}},
+  vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`varying vec3 d;uniform vec3 T,Hz,sd,sc;uniform float gl;void main(){float y=d.y;vec3 c=mix(Hz,T,smoothstep(-.05,.55,y));
+   float s=max(dot(d,sd),0.);c+=sc*(pow(s,gl)*2.5+pow(s,6.)*.25);gl_FragColor=vec4(c,1.);}`});
+ return new T.Mesh(new T.SphereGeometry(300,32,16),m);
+}
+function seaMat(deep,sky,sunDir,amp){
+ return new T.ShaderMaterial({uniforms:{t:{value:0},deep:{value:deep},sky:{value:sky},sd:{value:sunDir.clone().normalize()},amp:{value:amp||1}},
+  vertexShader:'varying vec3 wp;void main(){vec4 w=modelMatrix*vec4(position,1.);wp=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+  fragmentShader:`varying vec3 wp;uniform float t,amp;uniform vec3 deep,sky,sd;
+  vec2 wav(vec2 p){vec2 g=vec2(0.);
+    g+=vec2(.35,.9)*cos(dot(p,vec2(.35,.9))*1.1+t*1.3)*.12;
+    g+=vec2(-.7,.5)*cos(dot(p,vec2(-.7,.5))*2.3+t*1.9)*.07;
+    g+=vec2(.9,-.2)*cos(dot(p,vec2(.9,-.2))*4.7+t*2.6)*.035;
+    g+=vec2(.1,1.)*cos(dot(p,vec2(.1,1.))*9.+t*3.4)*.02;return g*amp;}
+  void main(){vec2 g=wav(wp.xz);vec3 n=normalize(vec3(-g.x,1.,-g.y));
+   vec3 vd=normalize(wp-cameraPosition);vec3 r=reflect(vd,n);
+   float fr=.02+.98*pow(1.-max(dot(-vd,n),0.),5.);
+   vec3 c=mix(deep,sky,fr*.6);
+   float sp=pow(max(dot(r,sd),0.),120.);c+=vec3(1.,.8,.55)*sp*3.;
+   float dist=length(wp-cameraPosition);c=mix(c,sky*.92,smoothstep(40.,200.,dist));
+   gl_FragColor=vec4(c,1.);}`});
+}
+function camPath(keys,k,cam,t,drift){
+ const i=clamp(Math.floor(k),0,keys.length-1),j=Math.min(i+1,keys.length-1),f=ease(clamp(k-i,0,1));
+ let a=keys[i],b=keys[j],ff=f;
+ if(b.via&&j>i){const r=clamp(k-i,0,1);if(r<.5){b=b.via;ff=ease(r*2)}else{a=b.via;ff=ease((r-.5)*2)}}
+ const p=V(lerp(a.p[0],b.p[0],ff),lerp(a.p[1],b.p[1],ff),lerp(a.p[2],b.p[2],ff));
+ const l=V(lerp(a.l[0],b.l[0],ff),lerp(a.l[1],b.l[1],ff),lerp(a.l[2],b.l[2],ff));
+ const d=drift||.05;p.x+=Math.sin(t*.21)*d*2;p.y+=Math.sin(t*.33)*d;p.z+=Math.cos(t*.17)*d*2;
+ cam.position.copy(p);cam.lookAt(l);
+}
+function canvasTex(w,h,fn,rep){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.anisotropy=8;t.encoding=T.sRGBEncoding;
+ if(rep){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep[0],rep[1])}return t}
+function speckle(x,w,h,n,cols,a){for(let i=0;i<n;i++){x.globalAlpha=a*rnd();x.fillStyle=cols[Math.floor(rnd()*cols.length)];x.fillRect(rnd()*w,rnd()*h,1+rnd()*3,1+rnd()*3)}x.globalAlpha=1}
+let _glow=null;
+function glowTex(){if(_glow)return _glow;_glow=canvasTex(64,64,(x)=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.18,'rgba(255,255,255,.75)');g.addColorStop(.45,'rgba(255,255,255,.18)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64)});return _glow}
+function points(pos,col,size,op){
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+ return new T.Points(g,new T.PointsMaterial({map:glowTex(),color:C(col),size,transparent:true,opacity:op||1,blending:T.AdditiveBlending,depthWrite:false,sizeAttenuation:true}));
+}
+function garland(a,b,sag,n,col,size){const pos=[];for(let i=0;i<=n;i++){const f=i/n;pos.push(lerp(a.x,b.x,f),lerp(a.y,b.y,f)-sag*4*f*(1-f),lerp(a.z,b.z,f))}return points(pos,col,size)}
+function sprite(col,sc,op){const s=new T.Sprite(new T.SpriteMaterial({map:glowTex(),color:C(col),transparent:true,opacity:op||1,blending:T.AdditiveBlending,depthWrite:false}));s.scale.set(sc[0],sc[1],1);return s}
+function cobbles(base,stone,rep){return canvasTex(512,512,(x,w,h)=>{x.fillStyle=base;x.fillRect(0,0,w,h);
+ for(let r=0;r<16;r++)for(let c=0;c<16;c++){const cx=c*32+(r%2?16:0)+rnd()*4,cy=r*32+rnd()*4;x.fillStyle=stone[Math.floor(rnd()*stone.length)];x.beginPath();x.ellipse(cx,cy,13+rnd()*2,12+rnd()*2,rnd(),0,Math.PI*2);x.fill()}},rep)}
+function planks(base,line,rep,vert){return canvasTex(256,256,(x,w,h)=>{x.fillStyle=base;x.fillRect(0,0,w,h);speckle(x,w,h,3000,['#000','#fff'],.06);
+ x.fillStyle=line;for(let i=0;i<8;i++){vert?x.fillRect(i*32,0,3,h):x.fillRect(0,i*32,w,3)}},rep)}
+function prism(w,hgt,depth,mat){const s=new T.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(0,hgt);s.lineTo(-w/2,0);
+ const g=new T.ExtrudeGeometry(s,{depth,bevelEnabled:false});g.translate(0,0,-depth/2);return new T.Mesh(g,mat)}
+
+/* casa anseatica: facciata col frontone (a gradini, barocco o piatto), finestre accese */
+const HCOLS=['#c8553d','#e0b04a','#3e7c7a','#e8dcc4','#7a9a5b','#b9473f','#d98c5f','#4f6d8f','#e6c79c','#9b5b4a','#cfa05a','#5d8a8c'];
+function house(w,h,g,col,kind,litP,hole){
+ const H2=h+g,sc=256/w,cw=256,ch=Math.round(H2*sc);
+ const cc=document.createElement('canvas'),ce=document.createElement('canvas');cc.width=ce.width=cw;cc.height=ce.height=ch;
+ const x=cc.getContext('2d'),e=ce.getContext('2d');
+ x.fillStyle=col;x.fillRect(0,0,cw,ch);speckle(x,cw,ch,1800,['#000','#fff'],.07);e.fillStyle='#000';e.fillRect(0,0,cw,ch);
+ const Y=u=>(H2-u)*sc;
+ const fh=1.45,nf=Math.max(2,Math.floor((h-1.7)/fh)),nc=w>2.7?3:2;
+ x.fillStyle='rgba(255,255,255,.22)';for(let f=0;f<=nf;f++){x.fillRect(0,Y(1.7+f*fh)-3,cw,5)}
+ x.fillStyle='rgba(0,0,0,.25)';x.fillRect(0,Y(h)-2,cw,10);
+ const ww=cw/(nc*2.3),wh=fh*sc*.56;
+ const win=(cx,cy,lit,arch)=>{x.fillStyle='#efe6d4';x.fillRect(cx-ww/2-4,cy-wh/2-4,ww+8,wh+8);
+  x.fillStyle=lit?'#f7c56e':'#1c2733';x.fillRect(cx-ww/2,cy-wh/2,ww,wh);
+  if(!lit){x.fillStyle='rgba(120,150,180,.25)';x.fillRect(cx-ww/2,cy-wh/2,ww*.4,wh)}
+  x.fillStyle='#efe6d4';x.fillRect(cx-1.5,cy-wh/2,3,wh);x.fillRect(cx-ww/2,cy-wh*.1,ww,3);
+  if(lit){e.fillStyle='#ffb45a';e.fillRect(cx-ww/2,cy-wh/2,ww,wh)}};
+ for(let f=0;f<nf;f++)for(let c=0;c<nc;c++){win((c+.5)/nc*cw,Y(1.7+f*fh+fh*.5),rnd()<litP)}
+ // piano terra: porta e vetrina
+ x.fillStyle='#2a1c14';const dw=ww*1.1;x.fillRect(cw/2-dw/2,Y(1.35),dw,1.35*sc);x.beginPath();x.arc(cw/2,Y(1.35),dw/2,Math.PI,0);x.fill();
+ if(rnd()<.8){x.fillStyle='#f3b964';const sx=cw*.12,sw=cw*.22;x.fillRect(sx,Y(1.3),sw,.9*sc);x.fillRect(cw-sx-sw,Y(1.3),sw,.9*sc);e.fillStyle='#ff9f45';e.fillRect(sx,Y(1.3),sw,.9*sc);e.fillRect(cw-sx-sw,Y(1.3),sw,.9*sc)}
+ // frontone: finestrella
+ if(kind!=='flat'){const lit=rnd()<litP*.8;x.fillStyle='#efe6d4';x.beginPath();x.arc(cw/2,Y(h+g*.45),ww*.45,0,Math.PI*2);x.fill();x.fillStyle=lit?'#f7c56e':'#1c2733';x.beginPath();x.arc(cw/2,Y(h+g*.45),ww*.35,0,Math.PI*2);x.fill();
+  if(lit){e.fillStyle='#ffb45a';e.beginPath();e.arc(cw/2,Y(h+g*.45),ww*.35,0,Math.PI*2);e.fill()}}
+ const tC=new T.CanvasTexture(cc),tE=new T.CanvasTexture(ce);tC.encoding=tE.encoding=T.sRGBEncoding;tC.anisotropy=8;
+ const s=new T.Shape();s.moveTo(0,0);s.lineTo(w,0);s.lineTo(w,h);
+ if(kind==='step'){const n=3,dx=w/(2*(n+1.3)),dy=g/(n+1);const Rp=[];for(let i=0;i<n;i++){Rp.push([w-i*dx,h+(i+1)*dy],[w-(i+1)*dx,h+(i+1)*dy])}Rp.push([w-n*dx,h+g]);
+  const all=[...Rp,...Rp.slice().reverse().map(([a,b])=>[w-a,b])];all.forEach(([a,b])=>s.lineTo(a,b))}
+ else if(kind==='curve'){s.quadraticCurveTo(w*.98,h+g*.5,w*.7,h+g*.55);s.lineTo(w*.7,h+g*.82);s.quadraticCurveTo(w*.62,h+g,w*.5,h+g);s.quadraticCurveTo(w*.38,h+g,w*.3,h+g*.82);s.lineTo(w*.3,h+g*.55);s.quadraticCurveTo(w*.02,h+g*.5,0,h)}
+ else{s.lineTo(w,h+.5);s.lineTo(0,h+.5)}
+ s.lineTo(0,0);
+ if(hole){const hp=new T.Path();hp.moveTo(hole[0],hole[1]);hp.lineTo(hole[0],hole[3]);hp.lineTo(hole[2],hole[3]);hp.lineTo(hole[2],hole[1]);hp.lineTo(hole[0],hole[1]);s.holes.push(hp)}
+ const geo=new T.ShapeGeometry(s,10);const p=geo.attributes.position,uv=geo.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)/w,p.getY(i)/H2);
+ const mat=new T.MeshStandardMaterial({map:tC,emissive:new T.Color(1,1,1),emissiveMap:tE,emissiveIntensity:1,roughness:.85});
+ const grp=new T.Group();grp.add(new T.Mesh(geo,mat));
+ if(hole){grp.userData.mat=mat;return grp}
+ const body=new T.Mesh(new T.BoxGeometry(w,h,6),new T.MeshStandardMaterial({color:C(col).multiplyScalar(.35),roughness:1}));body.position.set(w/2,h/2,-3.02);grp.add(body);
+ grp.userData.mat=mat;return grp;
+}
+function streetRow(s,x0,x1,z,litP,skip){
+ const mats=[];let xx=x0,i=0;const kinds=['step','curve','flat','step','curve'];
+ while(xx<x1){const w=2.2+rnd()*1.2;if(skip&&xx+w>skip[0]&&xx<skip[1]){xx=skip[1];continue}
+  const hs=house(w,6+rnd()*2.4,1.8+rnd()*1.4,HCOLS[Math.floor(rnd()*HCOLS.length)],kinds[i%5],litP);hs.position.set(xx,0,z);s.add(hs);mats.push(hs.userData.mat);xx+=w;i++}
+ return mats;
+}
+function neptune(){
+ const g=new T.Group();const stone=new T.MeshStandardMaterial({color:C('#6b6862'),roughness:.8});
+ const bronze=new T.MeshStandardMaterial({color:C('#4a6656'),roughness:.4,metalness:.6});
+ const basin=new T.Mesh(new T.CylinderGeometry(1.7,1.8,.6,40),stone);basin.position.y=.3;g.add(basin);
+ const fence=new T.Mesh(new T.TorusGeometry(2.3,.04,6,48),new T.MeshStandardMaterial({color:C('#1d2228'),metalness:.7,roughness:.4}));fence.rotation.x=Math.PI/2;fence.position.y=.9;g.add(fence);
+ const col=new T.Mesh(new T.CylinderGeometry(.3,.45,1.8,16),stone);col.position.y=1.5;g.add(col);
+ const body=new T.Mesh(new T.CylinderGeometry(.17,.22,1.1,12),bronze);body.position.y=2.95;body.rotation.z=.12;g.add(body);
+ const head=new T.Mesh(new T.SphereGeometry(.15,12,10),bronze);head.position.set(-.07,3.62,0);g.add(head);
+ const tri=new T.Mesh(new T.CylinderGeometry(.025,.025,1.9,6),bronze);tri.position.set(.38,3.4,0);tri.rotation.z=-.25;g.add(tri);
+ for(const dx of[-.1,0,.1]){const pr=new T.Mesh(new T.CylinderGeometry(.018,.018,.3,6),bronze);pr.position.set(.62+dx,4.35+(dx?-.04:0),0);pr.rotation.z=-.25;g.add(pr)}
+ return g;
+}
+
+/* ================= SCENA: LA STRADA REALE DI NOTTE ================= */
+function sceneStreet(final){
+ const s=new T.Scene();const cam=new T.PerspectiveCamera(44,1,.1,400);
+ s.fog=new T.Fog(C('#0c1622'),28,95);
+ s.add(skyDome([.03,.05,.11],[.1,.12,.2],V(0,.15,-1),[.25,.2,.15],8));
+ s.add(new T.HemisphereLight(C('#2e4264'),C('#1a1410'),.5));
+ seed=final?23:11;
+ const mats=streetRow(s,-26,26,0,final?.55:.45);
+ const ground=new T.Mesh(new T.PlaneGeometry(140,70),new T.MeshStandardMaterial({map:cobbles('#34383d',['#4b5057','#565b61','#43474d'],[30,15]),roughness:.3,color:C('#8a9099')}));
+ ground.rotation.x=-Math.PI/2;ground.position.z=20;s.add(ground);
+ for(const lx of[-14,-5,4,13]){
+  const post=new T.Mesh(new T.CylinderGeometry(.06,.09,3.4,8),new T.MeshStandardMaterial({color:C('#15191d'),roughness:.5,metalness:.5}));post.position.set(lx,1.7,6.5);s.add(post);
+  const sp=sprite('#ffc27a',[1.6,1.6]);sp.position.set(lx,3.5,6.5);s.add(sp);
+  const L=new T.PointLight(C('#ffb35c'),2.2,16,2);L.position.set(lx,3.4,6.5);s.add(L)}
+ const gl=[];for(let i=0;i<7;i++){const gx=-18+i*6;const gg=garland(V(gx,7.2,.3),V(gx+3,6.8,24),1.4,46,i%2?'#ffd18a':'#ffb45e',.32);s.add(gg);gl.push(gg)}
+ const nep=neptune();nep.position.set(3,0,7.5);s.add(nep);
+ const keys=final?[{p:[0,3.4,24],l:[0,5,0]}]:[{p:[-11,2.4,17],l:[-6,5.2,0]},{p:[-6.5,1.75,11.5],l:[-4,4,0]},{p:[-.5,1.8,14],l:[2.6,2.8,7.5]},{p:[5.5,1.7,12.6],l:[3,3,7.5]}];
+ const beats=final?[{text:'',ui:{type:'final'},dur:3}]:[
+  {text:'Danzica.',small:'Atterrate venerdì notte alle 00:30, ripartite lunedì alle 15:15. Dall’aeroporto al centro sono circa 15 km: 20–25 minuti in Bolt.',dur:3},
+  {text:'Sabato, con calma, da via Mariacka.',small:'Colazione tardi da Drukarnia, al numero 36. Consiglio di Giovanni. Da qui alla Strada Reale sono 300 metri.',dur:4},
+  {text:'Poi la Strada Reale, fino al Nettuno.',small:'Porta d’Oro, via Długa, piazza Długi Targ, la Corte di Artù: circa 500 metri, tutto a piedi.',dur:4.5},
+  {text:'Una domanda.',ui:{type:'quiz',key:'gold'},dur:3}];
+ let t0=null;
+ return {scene:s,cam,day:final?'30':'28',dname:final?'lunedì':'sabato',place:final?'il vostro piano':'Długi Targ',snow:.55,beats,
+  update(t,k){
+   if(final){if(t0===null)t0=t;const u=sstep(0,3,t-t0);mats.forEach(m=>m.emissiveIntensity=1+u*.8)}
+   gl.forEach((g,i)=>g.material.opacity=.75+.25*Math.sin(t*2+i));
+   camPath(keys,k,cam,t,.05)}};
+}
+
+/* ================= SCENA: LA GRU SULLA MOTŁAWA ================= */
+function sceneCrane(){
+ const s=new T.Scene();const cam=new T.PerspectiveCamera(46,1,.1,500);
+ const sd=V(-.8,.07,-.6);
+ s.fog=new T.Fog(C('#4b4a63'),45,220);
+ s.add(skyDome([.12,.17,.36],[.96,.56,.4],sd,[1,.55,.3],28));
+ s.add(new T.HemisphereLight(C('#8a8fb8'),C('#2a2220'),.55));
+ const sun=new T.DirectionalLight(C('#ffb487'),.9);sun.position.copy(sd).multiplyScalar(60);s.add(sun);
+ const water=new T.Mesh(new T.PlaneGeometry(500,500),seaMat(C('#0a1626'),C('#6e6a8c'),sd,.5));water.rotation.x=-Math.PI/2;water.position.set(0,0,150);s.add(water);
+ const quay=new T.Mesh(new T.BoxGeometry(90,.9,5),new T.MeshStandardMaterial({color:C('#57524d'),roughness:.9}));quay.position.set(0,.45,-1.6);s.add(quay);
+ seed=31;const mats=streetRow(s,-34,30,-4.2,.4,[-4.4,4.6]);
+ const brick=canvasTex(512,512,(x,w,h)=>{x.fillStyle='#8e3b2e';x.fillRect(0,0,w,h);speckle(x,w,h,9000,['#6e2a20','#a64a38','#7d3326','#b5604a'],.5);
+  for(let y=0;y<h;y+=12){x.fillStyle='rgba(40,18,12,.25)';x.fillRect(0,y,w,2)}},[3,2]);
+ const bm=new T.MeshStandardMaterial({map:brick,roughness:.95});
+ const wood=new T.MeshStandardMaterial({map:planks('#3b2a1f','#22170f',[2,4],true),roughness:.9});
+ const roof=new T.MeshStandardMaterial({color:C('#231d1b'),roughness:.8});
+ const crane=new T.Group();crane.position.set(0,0,-4.6);s.add(crane);
+ for(const sx of[-2.3,2.3]){const tw=new T.Mesh(new T.CylinderGeometry(1.75,1.85,8,28),bm);tw.position.set(sx,4,0);crane.add(tw);
+  const cap=new T.Mesh(new T.ConeGeometry(1.95,1.4,28),roof);cap.position.set(sx,8.7,0);crane.add(cap);
+  for(let i=0;i<3;i++){const wnd=new T.Mesh(new T.PlaneGeometry(.35,.6),new T.MeshBasicMaterial({color:C(i===1?'#ffc070':'#1a1512')}));wnd.position.set(sx,2.2+i*2,1.86);crane.add(wnd)}}
+ const mid=new T.Mesh(new T.BoxGeometry(2.9,12,3.6),wood);mid.position.set(0,6,0);crane.add(mid);
+ const head=new T.Mesh(new T.BoxGeometry(5.4,4.6,5.2),wood);head.position.set(0,12.3,.9);crane.add(head);
+ const rf=prism(5.9,3,5.8,roof);rf.position.set(0,14.6,.9);crane.add(rf);
+ const beam=new T.Mesh(new T.BoxGeometry(.4,.4,2.4),wood);beam.position.set(0,13.2,4.4);crane.add(beam);
+ const hw=new T.Mesh(new T.PlaneGeometry(1,1.3),new T.MeshBasicMaterial({color:C('#ffbf6a')}));hw.position.set(0,11.8,3.52);crane.add(hw);
+ const cl=new T.PointLight(C('#ffae5a'),2.4,14,2);cl.position.set(0,3,3);s.add(cl);
+ for(let i=0;i<11;i++){const lx=-30+i*6;const sp=sprite('#ffc27a',[1.3,1.3]);sp.position.set(lx,2.8,.6);s.add(sp);
+  const rf2=sprite('#ffb05a',[.5,4.2],.55);rf2.position.set(lx,-.1,2.8);s.add(rf2)}
+ const keys=[{p:[-9,2.2,30],l:[0,6.5,-4]},{p:[-2.5,1.5,21],l:[0,8,-4]},{p:[7,2.4,26],l:[-3,6,-4]}];
+ return {scene:s,cam,day:'28',dname:'sabato',place:'Motława',snow:.12,
+  beats:[{text:'La Gru, sul fiume.',small:'Sulla Motława dal 1444. Il lungofiume si chiama Długie Pobrzeże: di fronte c’è l’isola dei granai.',dur:4.5},
+   {text:'',ui:{type:'quiz',key:'crane'},dur:3},
+   {text:'Poi Santa Maria.',small:'Una delle chiese in mattoni più grandi del mondo. Dentro c’è l’orologio astronomico.',dur:4.5}],
+  update(t,k){water.material.uniforms.t.value=t*.6;cl.intensity=2.2+Math.sin(t*3)*.1;camPath(keys,k,cam,t,.05)}};
+}
+
+/* ================= SCENA: IL MERCATINO DI NATALE ================= */
+function stall(label,warm){
+ const g=new T.Group();
+ const wood=new T.MeshStandardMaterial({map:planks('#5b3a24','#3a2416',[1,1],true),roughness:.9});
+ const body=new T.Mesh(new T.BoxGeometry(2.8,2.3,2.2),wood);body.position.y=1.15;g.add(body);
+ const inner=new T.Mesh(new T.PlaneGeometry(2.3,1.15),new T.MeshBasicMaterial({color:C(warm)}));inner.position.set(0,1.55,1.11);g.add(inner);
+ const counter=new T.Mesh(new T.BoxGeometry(2.6,.12,.45),wood);counter.position.set(0,.95,1.25);g.add(counter);
+ const shutter=new T.Mesh(new T.BoxGeometry(2.6,.08,.9),wood);shutter.position.set(0,2.35,1.5);shutter.rotation.x=-.35;g.add(shutter);
+ const rf=prism(3.3,1.1,2.7,new T.MeshStandardMaterial({color:C('#e9eef2'),roughness:.9}));rf.position.y=2.3;g.add(rf);
+ const sign=new T.Mesh(new T.PlaneGeometry(1.9,.42),new T.MeshBasicMaterial({map:canvasTex(512,112,(x,w,h)=>{x.fillStyle='#1f3b2d';x.fillRect(0,0,w,h);x.strokeStyle='#e5c27a';x.lineWidth=5;x.strokeRect(8,8,w-16,h-16);
+  x.fillStyle='#f6e3b4';x.font='800 64px "Big Shoulders Display", sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(label.toUpperCase(),w/2,h/2+4)})}));
+ sign.position.set(0,2.62,1.37);g.add(sign);
+ const bulbs=garland(V(-1.6,2.32,1.36),V(1.6,2.32,1.36),.12,14,'#ffd48c',.22);g.add(bulbs);
+ const L=new T.PointLight(C(warm),.9,4.5,2);L.position.set(0,1.6,1.6);g.add(L);
+ return g;
+}
+function sceneMarket(){
+ const s=new T.Scene();const cam=new T.PerspectiveCamera(50,1,.1,400);
+ s.fog=new T.Fog(C('#121a26'),14,72);
+ s.add(skyDome([.03,.05,.1],[.12,.13,.2],V(0,.1,-1),[.2,.15,.1],6));
+ s.add(new T.HemisphereLight(C('#3a4c6e'),C('#2a2018'),.45));
+ const ground=new T.Mesh(new T.PlaneGeometry(80,120),new T.MeshStandardMaterial({map:cobbles('#9aa6b2',['#c9d2da','#b7c1ca','#d8dfe5'],[18,26]),roughness:.75,color:C('#aab4be')}));
+ ground.rotation.x=-Math.PI/2;ground.position.z=-20;s.add(ground);
+ const labels=['Grzaniec','Pierniki','Oscypek','Kiełbasa','Bursztyn','Bombki','Grzaniec','Pierniki','Rękodzieło','Kiełbasa'];
+ const warms=['#ffb35a','#ffc070','#ffa64d','#ffbb66'];
+ for(let i=0;i<10;i++){const side=i%2?1:-1,z=2-Math.floor(i/2)*3.6;const st=stall(labels[i],warms[i%4]);st.position.set(side*3.5,0,z);st.rotation.y=-side*Math.PI/2;s.add(st)}
+ for(let i=0;i<6;i++){const z=1-i*4;s.add(garland(V(-3.1,4.3,z),V(3.1,4.3,z-1),.8,26,i%2?'#ffe0a0':'#ffb85e',.28))}
+ // l'albero
+ const tree=new T.Group();tree.position.set(0,0,-30);s.add(tree);
+ const tg=new T.MeshStandardMaterial({color:C('#1b3a2b'),roughness:.9});
+ for(let i=0;i<6;i++){const r=4.6-i*.72,hh=3.2;const cn=new T.Mesh(new T.ConeGeometry(r,hh,24),tg);cn.position.y=1.6+i*1.9+hh/2;tree.add(cn)}
+ const tp=[],tp2=[];for(let i=0;i<520;i++){const y=1.8+rnd()*11.5,r=(4.6*(1-(y-1.6)/13.5))*(.85+rnd()*.15),a=rnd()*Math.PI*2;(rnd()<.82?tp:tp2).push(Math.cos(a)*r,y,Math.sin(a)*r)}
+ const tl=points(tp,'#ffcf86',.34),tl2=points(tp2,'#ff5a3c',.38);tree.add(tl,tl2);
+ const star=sprite('#ffe2a0',[2.4,2.4]);star.position.y=14.6;tree.add(star);
+ const tL=new T.PointLight(C('#ffb35a'),3,24,2);tL.position.set(0,5,-25);s.add(tL);
+ seed=41;streetRow(s,-24,24,-40,.5);
+ // vapore dal vin brulé
+ const steam=[];for(let i=0;i<8;i++){const sp=sprite('#ffffff',[.6,.6],.0);sp.userData.o=rnd();s.add(sp);steam.push(sp)}
+ for(let i=0;i<3;i++){const L=new T.PointLight(C('#ffb35a'),1.4,12,2);L.position.set(0,3.6,-2-i*7);s.add(L)}
+ const keys=[{p:[0,1.75,11],l:[0,2.4,-20]},{p:[.6,1.7,5],l:[-1.5,2.2,-8]},{p:[.9,1.6,2],l:[-3.2,1.6,2]},{p:[-.6,1.65,-3],l:[2.8,1.6,-5.2]},{p:[0,1.7,-10],l:[0,5,-30]}];
+ return {scene:s,cam,day:'28',dname:'sabato',place:'Targ Węglowy',snow:1,
+  beats:[{text:'Alle quattro fa buio.',small:'Ed è il momento del mercatino di Natale.',dur:4},
+   {text:'Targ Węglowy, fino al 23 dicembre.',small:'Le casette continuano nelle vie intorno, fino all’Arsenale. Aperto da mezzogiorno alle 20 o alle 21, ingresso libero.',dur:4},
+   {text:'',ui:{type:'check'},dur:3},
+   {text:'',ui:{type:'choice',key:'market'},dur:3},
+   {text:'Poi a cena: pierogi da Mandu.',small:'Elżbietańska 4/8, accanto alla stazione. Consiglio di Giovanni. Il sabato sera meglio arrivare presto.',dur:4.5}],
+  update(t,k){tl.material.size=.3+Math.sin(t*3)*.04;tl2.material.opacity=.7+.3*Math.sin(t*1.7);star.material.opacity=.85+.15*Math.sin(t*2.3);
+   steam.forEach((sp,i)=>{const f=(t*.25+sp.userData.o)%1;sp.position.set(-2.9+Math.sin(t+i)*.15,1.2+f*1.6,2+(i%3)*.2);sp.material.opacity=.22*Math.sin(f*Math.PI);sp.scale.setScalar(.4+f*.9)});
+   camPath(keys,k,cam,t,.04)}};
+}
+
+/* ================= SCENA: LE FOCHE DI HEL ================= */
+function seal(tex){
+ const g=new T.Group();const m=new T.MeshStandardMaterial({map:tex,roughness:.3,metalness:.05});
+ const b=new T.Mesh(new T.SphereGeometry(1,24,16),m);b.scale.set(.42,.36,1.15);g.add(b);
+ const hd=new T.Mesh(new T.SphereGeometry(.34,20,14),m);hd.position.set(0,.12,1.05);g.add(hd);
+ const sn=new T.Mesh(new T.SphereGeometry(.2,14,10),m);sn.scale.set(1,.8,1.2);sn.position.set(0,.06,1.33);g.add(sn);
+ const eyeM=new T.MeshBasicMaterial({color:0x050505});for(const ex of[-.15,.15]){const ey=new T.Mesh(new T.SphereGeometry(.05,8,6),eyeM);ey.position.set(ex,.25,1.27);g.add(ey)}
+ for(const fx of[-.18,.18]){const fl=new T.Mesh(new T.SphereGeometry(.25,10,8),m);fl.scale.set(.5,.12,1);fl.position.set(fx,-.05,-1.1);fl.rotation.y=fx*1.5;g.add(fl)}
+ g.userData.head=hd;return g;
+}
+function sceneSeals(){
+ const s=new T.Scene();const cam=new T.PerspectiveCamera(46,1,.1,500);
+ const sd=V(.3,.28,-1);
+ s.fog=new T.Fog(C('#c4cace'),35,170);
+ s.add(skyDome([.52,.6,.68],[.86,.87,.86],sd,[.6,.55,.45],10));
+ s.add(new T.HemisphereLight(C('#dfe6ec'),C('#7d7466'),1.05));
+ const sun=new T.DirectionalLight(C('#fff1dc'),1.1);sun.position.copy(sd).multiplyScalar(50);s.add(sun);
+ const sea=new T.Mesh(new T.PlaneGeometry(600,400),seaMat(C('#33505f'),C('#c1c9cf'),sd,1));sea.rotation.x=-Math.PI/2;sea.position.set(0,0,-215);s.add(sea);
+ const sg=new T.PlaneGeometry(120,40,80,30);const sp=sg.attributes.position;for(let i=0;i<sp.count;i++){const x=sp.getX(i),y=sp.getY(i);sp.setZ(i,.3+fbm(x*.12,y*.12,3,3)*.5+Math.max(0,(y+20)/40)*.0)}sg.computeVertexNormals();
+ const sand=new T.Mesh(sg,new T.MeshStandardMaterial({color:C('#cfc2a3'),roughness:1}));sand.rotation.x=-Math.PI/2;sand.position.z=4;s.add(sand);
+ const trunkM=new T.MeshStandardMaterial({color:C('#5a3f2b'),roughness:1}),pineM=new T.MeshStandardMaterial({color:C('#2b4232'),roughness:1});
+ for(let i=0;i<46;i++){const side=i%2?1:-1,x=side*(9+rnd()*26),z=-10+rnd()*24;const tr=new T.Group();
+  const tk=new T.Mesh(new T.CylinderGeometry(.12,.18,3,6),trunkM);tk.position.y=1.5;tr.add(tk);
+  for(let j=0;j<3;j++){const c=new T.Mesh(new T.ConeGeometry(1.4-j*.35,1.8,8),pineM);c.position.y=3+j*1.05;tr.add(c)}
+  const sc=.8+rnd()*.7;tr.scale.setScalar(sc);tr.position.set(x,.3,z);s.add(tr)}
+ // la vasca del Fokarium
+ const conc=new T.MeshStandardMaterial({color:C('#a3aaad'),roughness:.9,side:T.DoubleSide});
+ const wall=new T.Mesh(new T.CylinderGeometry(4.4,4.4,1.1,48,1,true),conc);wall.position.set(0,.35,2);s.add(wall);
+ const rim=new T.Mesh(new T.RingGeometry(4.4,5.1,48),conc);rim.rotation.x=-Math.PI/2;rim.position.set(0,.9,2);s.add(rim);
+ const pool=new T.Mesh(new T.CircleGeometry(4.4,48),seaMat(C('#1d4752'),C('#a8bfc5'),sd,.35));pool.rotation.x=-Math.PI/2;pool.position.set(0,.6,2);s.add(pool);
+ const rock=new T.Mesh(new T.SphereGeometry(1.3,16,10),new T.MeshStandardMaterial({color:C('#7b7d7a'),roughness:.95}));rock.scale.set(1.2,.5,.9);rock.position.set(2.1,.55,.9);s.add(rock);
+ const fur=canvasTex(256,256,(x,w,h)=>{x.fillStyle='#767c82';x.fillRect(0,0,w,h);for(let i=0;i<160;i++){x.fillStyle=rnd()<.5?'rgba(40,44,50,.55)':'rgba(190,195,200,.35)';x.beginPath();x.ellipse(rnd()*w,rnd()*h,3+rnd()*9,2+rnd()*6,rnd()*3,0,Math.PI*2);x.fill()}});
+ const swimmers=[];for(let i=0;i<3;i++){const sl=seal(fur);s.add(sl);swimmers.push(sl)}
+ const rester=seal(fur);rester.position.set(2.1,1.05,.9);rester.rotation.set(0,-.9,.05);rester.scale.setScalar(1.1);s.add(rester);
+ const keys=[{p:[0,6.5,16],l:[0,.5,-22]},{p:[1.8,4.4,9.5],l:[0,.6,1.6]},{p:[-3.4,3.2,7.6],l:[1,.6,1.2]},{p:[0,3.2,14],l:[0,1.6,-40]}];
+ return {scene:s,cam,day:'29',dname:'domenica',place:'Hel',snow:0,
+  beats:[{text:'Domenica, le foche.',small:'A Hel si va in treno: 2–2½ ore lungo la penisola, tra il golfo e il mare aperto. Orari sull’app Koleo.',dur:4.5},
+   {text:'Il Fokarium le cura e le rimette in mare.',small:'Aperto tutti i giorni, 10–16. Biglietto alla macchinetta, circa 30 zł. Il pasto di solito è verso le 11 e le 14: chiedete all’ingresso.',dur:4},
+   {text:'',ui:{type:'choice',key:'seals'},dur:3},
+   {text:'Si torna prima del buio.',small:'Alle 15:30 è già sera. E in centro il mercatino è acceso.',dur:4}],
+  update(t,k){sea.material.uniforms.t.value=t;pool.material.uniforms.t.value=t*.8;
+   swimmers.forEach((sl,i)=>{const a=t*.32+i*2.1,r=2.4+.5*Math.sin(t*.2+i);sl.position.set(Math.cos(a)*r,.5+.06*Math.sin(t*2+i),2+Math.sin(a)*r);sl.rotation.y=-a;
+    const up=i===0?sstep(.6,1.2,k)*(1-sstep(2.6,3,k))*(.6+.4*Math.sin(t*.8)):0;sl.rotation.x=-up*.5;sl.position.y+=up*.25});
+   rester.userData.head.position.y=.12+Math.max(0,Math.sin(t*.7))*.12;
+   camPath(keys,k,cam,t,.05)}};
+}
+
+/* ================= SCENA: IL MOLO DI SOPOT ================= */
+function scenePier(){
+ const s=new T.Scene();const cam=new T.PerspectiveCamera(50,1,.1,600);
+ const sd=V(.35,.14,-1);
+ s.fog=new T.Fog(C('#d4d7d9'),18,130);
+ s.add(skyDome([.6,.67,.75],[.93,.9,.86],sd,[1,.85,.65],22));
+ s.add(new T.HemisphereLight(C('#e8eef2'),C('#857a6a'),.95));
+ const sun=new T.DirectionalLight(C('#ffe6c4'),1.2);sun.position.copy(sd).multiplyScalar(60);s.add(sun);
+ const sea=new T.Mesh(new T.PlaneGeometry(600,600),seaMat(C('#425767'),C('#cfd5d9'),sd,.8));sea.rotation.x=-Math.PI/2;sea.position.z=-200;s.add(sea);
+ const beach=new T.Mesh(new T.PlaneGeometry(200,30),new T.MeshStandardMaterial({color:C('#d8ccb2'),roughness:1}));beach.rotation.x=-Math.PI/2;beach.position.set(0,.25,22);s.add(beach);
+ const deckM=new T.MeshStandardMaterial({map:planks('#8a6a4e','#5c4430',[1,60],false),roughness:.85});
+ const deck=new T.Mesh(new T.BoxGeometry(4.2,.3,130),deckM);deck.position.set(0,2.2,-55);s.add(deck);
+ const postG=new T.CylinderGeometry(.14,.14,3,8),postM=new T.MeshStandardMaterial({color:C('#4a3b2e'),roughness:.9});
+ const posts=new T.InstancedMesh(postG,postM,66);const m4=new T.Matrix4();let n=0;
+ for(let i=0;i<33;i++){for(const px of[-1.7,1.7]){m4.makeTranslation(px,.6,8-i*4);posts.setMatrixAt(n++,m4)}}s.add(posts);
+ const railM=new T.MeshStandardMaterial({color:C('#f1efe9'),roughness:.6});
+ for(const rx of[-2,2]){const rl=new T.Mesh(new T.BoxGeometry(.08,.08,130),railM);rl.position.set(rx,3.2,-55);s.add(rl);const rl2=rl.clone();rl2.position.y=2.75;s.add(rl2)}
+ const lampM=new T.MeshStandardMaterial({color:C('#2b2f33'),roughness:.5,metalness:.4});
+ for(let i=0;i<16;i++){for(const lx of[-2,2]){const z=6-i*8;const lp=new T.Mesh(new T.CylinderGeometry(.05,.07,2.4,6),lampM);lp.position.set(lx,3.55,z);s.add(lp);
+  const gb=sprite('#fff2d6',[.7,.7],.9);gb.position.set(lx,4.85,z);s.add(gb)}}
+ const keys=[{p:[0,4,12],l:[0,3,-40]},{p:[-9,7,-22],l:[0,2.4,-30]},{p:[.4,4,-16],l:[-.3,3.4,-60]},{p:[0,4,-46],l:[0,3,-130]}];
+ return {scene:s,cam,day:'30',dname:'lunedì',place:'Sopot',snow:.3,
+  beats:[{text:'Lunedì, Sopot.',small:'Treno SKM da Gdańsk Główny, circa 20 minuti. Il volo è alle 15:15: verso mezzogiorno si riparte.',dur:4},
+   {text:'',ui:{type:'quiz',key:'pier'},dur:4},
+   {text:'Poi via Monte Cassino.',small:'La strada pedonale che scende al mare, con la Casa storta. Anche Sopot ha un mercatino di Natale: le date sono su visit.sopot.pl.',dur:4},
+   {text:'',ui:{type:'choice',key:'sopot'},dur:4}],
+  update(t,k){sea.material.uniforms.t.value=t*.7;camPath(keys,k,cam,t,.04)}};
+}
+
+/* ================= SCENA: LA VIA DEI LOCALI ================= */
+function venueHouse(f,i){
+ const w=3.4,g=house(w,7.2,2.4,f.col,i%2?'curve':'step',.55,[w/2-1.05,.02,w/2+1.05,2.8]);
+ const wood=new T.MeshStandardMaterial({color:C('#241812'),roughness:.7});
+ const crop=asp=>new T.TextureLoader().load(f.img,tx=>{tx.encoding=T.sRGBEncoding;const a=tx.image.width/tx.image.height;if(a>asp){tx.repeat.set(asp/a,1);tx.offset.set((1-asp/a)/2,0)}else{tx.repeat.set(1,a/asp);tx.offset.set(0,(1-a/asp)/2)}tx.needsUpdate=true});
+ /* la sala dietro la porta */
+ const RW=3,RD=4.4,RH=3.1,cx=w/2;
+ const plaster=canvasTex(256,256,(x,cw,ch)=>{x.fillStyle='#e7d3b0';x.fillRect(0,0,cw,ch);speckle(x,cw,ch,2500,['#b89a72','#fff6e4'],.18);x.fillStyle='#6b3f2a';x.fillRect(0,ch*.72,cw,ch*.28);x.fillStyle='#4a2a1b';x.fillRect(0,ch*.72,cw,4)});
+ const room=new T.Mesh(new T.BoxGeometry(RW,RH,RD),new T.MeshStandardMaterial({map:plaster,side:T.BackSide,roughness:.9,emissive:C('#3a2210'),emissiveIntensity:.35}));room.position.set(cx,RH/2,-RD/2-.03);g.add(room);
+ const floor=new T.Mesh(new T.PlaneGeometry(RW,RD),new T.MeshStandardMaterial({map:planks('#6a4630','#3e2819',[2,3],true),roughness:.6}));floor.rotation.x=-Math.PI/2;floor.position.set(cx,.012,-RD/2-.03);g.add(floor);
+ const frame=new T.Mesh(new T.BoxGeometry(1.72,1.24,.06),wood);frame.position.set(cx,1.78,-RD+.06);g.add(frame);
+ const pic=new T.Mesh(new T.PlaneGeometry(1.6,1.12),new T.MeshBasicMaterial({map:crop(1.6/1.12),color:C('#fff4e2')}));pic.position.set(cx,1.78,-RD+.1);g.add(pic);
+ const cloth=new T.MeshStandardMaterial({color:C('#f1e9dc'),roughness:.9});
+ const top=new T.Mesh(new T.BoxGeometry(1.5,.07,.95),cloth);top.position.set(cx,.76,-2.55);g.add(top);
+ for(const lx of[-.65,.65])for(const lz of[-.38,.38]){const lg=new T.Mesh(new T.BoxGeometry(.06,.74,.06),wood);lg.position.set(cx+lx,.37,-2.55+lz);g.add(lg)}
+ const plateTex=crop(1),rimM=new T.MeshStandardMaterial({color:C('#fbfaf6'),roughness:.35});
+ for(const px of[-.36,.36]){const rim=new T.Mesh(new T.CylinderGeometry(.27,.24,.025,40),rimM);rim.position.set(cx+px,.805,-2.5);g.add(rim);
+  const food=new T.Mesh(new T.CircleGeometry(.2,40),new T.MeshBasicMaterial({map:plateTex,color:C('#fff1dc')}));food.rotation.x=-Math.PI/2;food.position.set(cx+px,.82,-2.5);g.add(food)}
+ const candle=sprite('#ffcf80',[.35,.5]);candle.position.set(cx,.98,-2.62);g.add(candle);
+ for(const sx of[-1.25,1.25]){const sc=sprite('#ffc274',[.55,.55],.8);sc.position.set(cx+sx,2.15,-RD+.25);g.add(sc)}
+ const inL=new T.PointLight(C('#ffbf73'),1.9,7,2);inL.position.set(cx,2.6,-2.1);g.add(inL);
+ const glow=sprite('#ffb35a',[3.4,3.4],.0);glow.position.set(w/2,1.5,.3);g.add(glow);
+ for(const px of[w/2-1.15,w/2+1.15]){const p=new T.Mesh(new T.BoxGeometry(.2,3,.3),wood);p.position.set(px,1.5,.1);g.add(p)}
+ const lin=new T.Mesh(new T.BoxGeometry(2.6,.22,.32),wood);lin.position.set(w/2,3.05,.1);g.add(lin);
+ const dm=new T.MeshStandardMaterial({color:C(f.door),roughness:.55});
+ const leaves=[];for(const s of[-1,1]){const piv=new T.Group();piv.position.set(w/2+s*1.05,1.42,.12);const lf=new T.Mesh(new T.BoxGeometry(1.05,2.75,.08),dm);lf.position.x=-s*.525;piv.add(lf);
+  const kn=new T.Mesh(new T.SphereGeometry(.05,8,6),new T.MeshStandardMaterial({color:C('#d8b25a'),metalness:.8,roughness:.3}));kn.position.set(-s*.92,0,.07);piv.add(kn);g.add(piv);leaves.push([piv,s])}
+ const sign=new T.Mesh(new T.PlaneGeometry(3,.62),new T.MeshBasicMaterial({map:canvasTex(640,132,(x,cw,ch)=>{x.fillStyle=f.door;x.fillRect(0,0,cw,ch);x.strokeStyle='#e8c77e';x.lineWidth=6;x.strokeRect(9,9,cw-18,ch-18);
+  x.fillStyle='#f8ead0';x.font='800 78px "Big Shoulders Display", sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(f.n.toUpperCase(),cw/2,ch/2+5)})}));
+ sign.position.set(w/2,3.58,.08);g.add(sign);
+ const lamp=sprite('#ffd08a',[.9,.9]);lamp.position.set(w/2,4.1,.4);g.add(lamp);
+ return {g,leaves,glow,w};
+}
+function sceneFood(){
+ const s=new T.Scene();const cam=new T.PerspectiveCamera(50,1,.1,400);
+ s.fog=new T.Fog(C('#141d2b'),16,70);
+ s.add(skyDome([.05,.08,.17],[.2,.2,.3],V(0,.1,-1),[.3,.2,.15],8));
+ s.add(new T.HemisphereLight(C('#41557a'),C('#2a2018'),.6));
+ const ground=new T.Mesh(new T.PlaneGeometry(30,120),new T.MeshStandardMaterial({map:cobbles('#34383d',['#4b5057','#565b61','#43474d'],[7,28]),roughness:.32,color:C('#8a9099')}));
+ ground.rotation.x=-Math.PI/2;ground.position.z=-30;s.add(ground);
+ seed=57;const L=54,V2=[];
+ const sides=[{rot:Math.PI/2,pos:[-4.4,0,0],slots:[[6,0],[19,2],[32,4]]},{rot:-Math.PI/2,pos:[4.4,0,-L],slots:[[L-12.5,1],[L-25.5,3],[L-38.5,5]]}];
+ for(const sd of sides){const grp=new T.Group();grp.rotation.y=sd.rot;grp.position.set(...sd.pos);s.add(grp);
+  const slots=sd.slots.slice().sort((a,b)=>a[0]-b[0]);let xx=0,si=0,n=0;const kinds=['step','curve','flat'];
+  while(xx<L){const nx=slots[si];
+   if(nx&&xx+2.2>nx[0]-1.7){const v=venueHouse(FOOD[nx[1]],nx[1]);v.g.position.x=nx[0]-1.7;grp.add(v.g);V2[nx[1]]={...v,grp};xx=nx[0]+1.7;si++;continue}
+   const w=nx?Math.min(2.2+rnd()*1.2,Math.max(2.2,nx[0]-1.7-xx)):2.2+rnd()*1.2;
+   const hs=house(w,6+rnd()*2.4,1.8+rnd()*1.4,HCOLS[Math.floor(rnd()*HCOLS.length)],kinds[n++%3],.45);hs.position.x=xx;grp.add(hs);xx+=w}}
+ s.updateMatrixWorld(true);
+ const keys=[{p:[0,1.8,9],l:[0,2.6,-30]}];
+ V2.forEach((v,i)=>{const d=v.g.localToWorld(V(v.w/2,1.6,0)),nrm=v.g.localToWorld(V(v.w/2,1.6,1)).sub(d);
+  const th={p:[d.x+nrm.x*4.4,1.7,d.z+nrm.z*4.4+.8],l:[d.x,1.75,d.z]};if(i>0)th.via=keys[keys.length-2];keys.push(th);
+  const ip=v.g.localToWorld(V(v.w/2,1.55,-.35)),il=v.g.localToWorld(V(v.w/2,1.2,-4.4));
+  keys.push({p:[ip.x,ip.y,ip.z],l:[il.x,il.y,il.z]});
+  const L2=new T.PointLight(C('#ffb35a'),1.6,9,2);L2.position.copy(d).add(nrm.clone().multiplyScalar(1.6));L2.position.y=3;s.add(L2)});
+ for(let i=0;i<6;i++){const z=2-i*9;s.add(garland(V(-4.3,6.6,z),V(4.3,6.6,z-2),1.2,34,i%2?'#ffd18a':'#ffb45e',.3))}
+ const beats=[{text:'La via dei pierogi.',small:'Sei porte, sei posti dove mangiare. Due li consiglia Giovanni.',dur:4}];
+ FOOD.forEach((f,i)=>{beats.push({text:f.n,small:f.d,dur:i?4.2:3});beats.push({text:f.dish.split(',')[0]+'.',small:'Si entra. '+f.a+'.',ui:{type:'venue',i,delay:2900},dur:3.4})});
+ return {scene:s,cam,day:'28–30',dname:'a tavola',place:'dove mangiare',snow:.35,beats,
+  update(t,k){V2.forEach((v,i)=>{const a=1+2*i,b=a+1,dd=k<a?a-k:k>b?k-b:0;const o=ease(sstep(.45,1,1-dd));v.leaves.forEach(([p,s])=>p.rotation.y=s*o*1.75);v.glow.material.opacity=o*.55});
+   camPath(keys,k,cam,t,.03)}};
+}
+
+/* ================= SCENA: IL TRAGITTO (si cammina, poi piedi, treno o taxi) ================= */
+function taxi(){
+ const g=new T.Group();
+ const paint=new T.MeshStandardMaterial({color:C('#7d8791'),roughness:.3,metalness:.35}),glass=new T.MeshStandardMaterial({color:C('#141b22'),roughness:.15,metalness:.8});
+ const body=new T.Mesh(new T.BoxGeometry(1.8,.62,4.3),paint);body.position.y=.56;g.add(body);
+ const cab=new T.Mesh(new T.BoxGeometry(1.58,.56,2.3),glass);cab.position.set(0,1.15,.15);g.add(cab);
+ const roofP=new T.Mesh(new T.BoxGeometry(1.6,.06,2.1),paint);roofP.position.set(0,1.45,.15);g.add(roofP);
+ const tyre=new T.MeshStandardMaterial({color:C('#111'),roughness:.9});
+ for(const wx of[-.86,.86])for(const wz of[-1.35,1.35]){const wh=new T.Mesh(new T.CylinderGeometry(.33,.33,.24,18),tyre);wh.rotation.z=Math.PI/2;wh.position.set(wx,.33,wz);g.add(wh)}
+ const sign=new T.Mesh(new T.BoxGeometry(.62,.2,.28),new T.MeshBasicMaterial({map:canvasTex(256,96,(x,cw,ch)=>{x.fillStyle='#f6c431';x.fillRect(0,0,cw,ch);x.fillStyle='#16191c';x.font='900 70px "Big Shoulders Display", sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('TAXI',cw/2,ch/2+4)})}));
+ sign.position.set(0,1.58,.15);g.add(sign);const sg=sprite('#ffd35a',[1.1,.6],.6);sg.position.set(0,1.62,.15);g.add(sg);
+ for(const hx of[-.6,.6]){const hl=sprite('#fff4dc',[.6,.6]);hl.position.set(hx,.62,-2.18);g.add(hl);const tl=sprite('#ff3b2a',[.4,.4],.85);tl.position.set(hx,.66,2.18);g.add(tl)}
+ /* sportello posteriore, lato strada */
+ const piv=new T.Group();piv.position.set(-.91,0,.05);g.add(piv);
+ const door=new T.Mesh(new T.BoxGeometry(.05,.6,1),paint);door.position.set(0,.6,.5);piv.add(door);
+ const dw=new T.Mesh(new T.BoxGeometry(.05,.5,.9),glass);dw.position.set(0,1.15,.5);piv.add(dw);
+ const inside=sprite('#ffcf8a',[1.6,1],.0);inside.position.set(-.5,1,.6);g.add(inside);
+ const cL=new T.PointLight(C('#ffd9a0'),1.4,6,2);cL.position.set(-1.8,2.6,0);g.add(cL);
+ return {g,piv,inside};
+}
+function sceneWalk(key){
+ const L=LEGS[key],night=L.night,hasTaxi=!!(L.o&&L.o.some(o=>o[0]==='taxi'));
+ const s=new T.Scene();const cam=new T.PerspectiveCamera(50,1,.1,400);
+ s.fog=new T.Fog(C(night?'#111a28':'#a9b1b8'),night?12:22,night?70:120);
+ s.add(skyDome(night?[.03,.05,.1]:[.46,.53,.61],night?[.1,.11,.17]:[.82,.82,.8],V(.4,.15,1),night?[.2,.15,.1]:[.55,.5,.42],8));
+ s.add(new T.HemisphereLight(C(night?'#3a4c6e':'#e3e8ec'),C(night?'#2a2018':'#6b6256'),night?.5:.95));
+ if(!night){const sun=new T.DirectionalLight(C('#fff0d8'),.55);sun.position.set(14,22,8);s.add(sun)}
+ const ground=new T.Mesh(new T.PlaneGeometry(30,90),new T.MeshStandardMaterial({map:cobbles(night?'#34383d':'#6b7077',night?['#4b5057','#565b61','#43474d']:['#8a9098','#979ca3','#7e848b'],[7,21]),roughness:night?.3:.6,color:C(night?'#8a9099':'#c9ced3')}));
+ ground.rotation.x=-Math.PI/2;ground.position.z=-24;s.add(ground);
+ seed=L.seed;const LEN=58,lit=night?.5:.18;
+ for(const sd of[{rot:Math.PI/2,pos:[-4.6,0,10]},{rot:-Math.PI/2,pos:[4.6,0,10-LEN]}]){const grp=new T.Group();grp.rotation.y=sd.rot;grp.position.set(...sd.pos);s.add(grp);
+  let xx=0,n=0;const kinds=['step','curve','flat'];while(xx<LEN){const w=2.3+rnd()*1.2;const hs=house(w,6+rnd()*2.4,1.8+rnd()*1.4,HCOLS[Math.floor(rnd()*HCOLS.length)],kinds[n++%3],lit);hs.position.x=xx;grp.add(hs);xx+=w}}
+ const postM=new T.MeshStandardMaterial({color:C('#15191d'),roughness:.5,metalness:.5});
+ for(let i=0;i<6;i++){const lx=i%2?3.7:-3.7,lz=4-i*8.5;const pst=new T.Mesh(new T.CylinderGeometry(.05,.08,3.2,8),postM);pst.position.set(lx,1.6,lz);s.add(pst);
+  const sp=sprite(night?'#ffc27a':'#fff1d8',[1.3,1.3],night?1:.55);sp.position.set(lx,3.3,lz);s.add(sp);
+  if(night&&i<4){const PL=new T.PointLight(C('#ffb35c'),1.6,13,2);PL.position.set(lx,3.2,lz);s.add(PL)}}
+ if(night)for(let i=0;i<5;i++){const z=2-i*9;s.add(garland(V(-4.4,6.4,z),V(4.4,6.4,z-2),1.1,30,i%2?'#ffd18a':'#ffb45e',.3))}
+ /* in fondo, la meta */
+ const goal=new T.Group();goal.position.set(0,0,-49);s.add(goal);
+ const bw=new T.Mesh(new T.BoxGeometry(11,7.5,2),new T.MeshStandardMaterial({color:C('#8e3b2e'),roughness:.95}));bw.position.y=3.75;goal.add(bw);
+ const ar=new T.Mesh(new T.PlaneGeometry(2.6,3.2),new T.MeshBasicMaterial({color:C(night?'#ffbf6a':'#f3d9a8')}));ar.position.set(0,1.6,1.02);goal.add(ar);
+ const txt=L.sign,fs=txt.length>10?58:78;
+ const board=new T.Mesh(new T.PlaneGeometry(txt.length>10?6.4:4.2,1),new T.MeshBasicMaterial({map:canvasTex(768,120,(x,cw,ch)=>{x.fillStyle='#16212c';x.fillRect(0,0,cw,ch);x.strokeStyle='#f0a43a';x.lineWidth=6;x.strokeRect(8,8,cw-16,ch-16);
+  x.fillStyle='#ffe2ad';x.font='900 '+fs+'px "Big Shoulders Display", sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,cw/2,ch/2+4)})}));
+ board.position.set(0,4.1,1.03);goal.add(board);const bg=sprite('#ffb35a',[7,2.4],.35);bg.position.set(0,4.1,1.3);goal.add(bg);
+ const gL=new T.PointLight(C('#ffb35a'),2,14,2);gL.position.set(0,3,-45);s.add(gL);
+ let car=null;if(hasTaxi){car=taxi();car.g.position.set(2.45,0,-16);s.add(car.g)}
+ const k0={p:[0,1.7,9],l:[0,2.1,-40]},k1={p:[-.4,1.7,-5],l:[1.4,1.5,-30]},kw={p:[0,1.72,-39],l:[0,3.4,-49]},kt={p:[-1.1,1.7,-10.4],l:[2.1,.95,-15.4]};
+ const beats=[{text:L.text,small:L.small,dur:3}];
+ if(L.o){beats.push({text:'',ui:{type:'choice',key},dur:6});
+  beats.push({fn:()=>{const c=A[key]||'piedi';return {text:LEGEND[c][0],small:c==='taxi'?LEGEND.taxi[1]:c==='treno'?'Prima, a piedi fino alla stazione. '+LEGEND.treno[1]:LEGEND.piedi[1]}},dur:c=>A[key]==='taxi'?3.4:6})}
+ else beats.push({text:L.end,small:'',dur:7});
+ let lastK=0,bobT=0;
+ return {scene:s,cam,day:L.day,dname:L.dname,place:L.place,snow:night?.6:.25,beats,leg:true,legKey:key,
+  update(t,k){
+   const keys=L.o?[k0,k1,A[key]==='taxi'?kt:kw]:[k0,kw];
+   camPath(keys,k,cam,t,.02);
+   const mv=Math.abs(k-lastK);lastK=k;if(mv>1e-4)bobT+=mv*60;cam.position.y+=Math.abs(Math.sin(bobT*.5))*.05*(mv>1e-4?1:0);
+   if(car){const o=A[key]==='taxi'?sstep(1.35,1.95,k):0;car.piv.rotation.y=-o*1.15;car.inside.material.opacity=o*.7}}};
+}
+
+const GEMS=[{"id": "bolt", "s": 1, "b": 0, "x": 78, "y": 46, "ic": "🚕", "clue": "all’arrivo", "t": "Ore 00:30, e adesso?", "d": "Fuori dall’aeroporto aprite Bolt o Uber: una ventina di minuti e siete in albergo, col prezzo visto prima. Il tassista che vi aspetta all’uscita lasciatelo lì.", "ok": "Bolt scaricata"}, {"id": "pln", "s": 1, "b": 1, "x": 22, "y": 48, "ic": "🪙", "clue": "in via Mariacka", "t": "La domanda trabocchetto", "d": "Il POS vi chiede «EUR o PLN?». Premete sempre PLN, ogni volta. E se incrociate un bancomat Euronet blu e giallo, tirate dritto.", "ok": "PLN, sempre"}, {"id": "verde", "s": 1, "b": 2, "x": 70, "y": 50, "ic": "🚦", "clue": "sulla Strada Reale", "t": "Il verde è legge", "d": "Strada vuota e rosso acceso? Qui si aspetta. Lo fanno tutti, e la multa arriva a chi attraversa all’italiana.", "ok": "Aspetto il verde"}, {"id": "zabka", "s": 2, "b": 0, "x": 30, "y": 52, "ic": "🐸", "clue": "verso la Gru", "t": "Seguite la rana", "d": "I negozietti verdi con la rana sono Żabka: quasi uno a ogni angolo, di solito dalle 6 alle 23, anche di domenica. Caffè, hot dog caldi, acqua, snack. Nelle «Nano» non c’è la cassa: si entra appoggiando la carta.", "ok": "Rana avvistata"}, {"id": "szatnia", "s": 3, "b": 2, "x": 76, "y": 46, "ic": "🧥", "clue": "a Santa Maria", "t": "Il cappotto resta fuori", "d": "Nei musei e in tanti locali c’è la szatnia, il guardaroba: si lascia il giaccone, gratis o quasi. Entrare in sala imbacuccati fa molto turista.", "ok": "Giaccone appeso"}, {"id": "bagni", "s": 4, "b": 0, "x": 24, "y": 48, "ic": "🚻", "clue": "verso il mercatino", "t": "Cerchio o triangolo?", "d": "Sulle porte dei bagni: cerchio ○ donne, triangolo ▽ uomini. Spesso si pagano 2–3 zł, quindi un paio di monete in tasca vi salvano la serata.", "ok": "Monete in tasca"}, {"id": "alcol", "s": 5, "b": 1, "x": 80, "y": 50, "ic": "🍷", "clue": "al mercatino", "t": "Il grzaniec ha l’orario", "d": "Dalle 22 alle 6 negozi, Żabka e benzinai non vendono alcol. Bar e ristoranti sì. E il bicchiere per strada è vietato: il vin brulé si beve al mercatino.", "ok": "Brindo entro le 22"}, {"id": "cena", "s": 5, "b": 4, "x": 26, "y": 52, "ic": "🕖", "clue": "prima di cena", "t": "Qui si cena alle sette", "d": "Il pasto grande i polacchi lo fanno nel primo pomeriggio. Molte cucine chiudono verso le 21, prima se la sala è vuota: chi arriva alle 21:30 trova le sedie sui tavoli.", "ok": "A tavola alle 19"}, {"id": "parole", "s": 6, "b": 0, "x": 72, "y": 46, "ic": "🗣️", "clue": "sulla strada per Mandu", "t": "Cinque parole, porte aperte", "d": "Dzień dobry (gen dòbri): buongiorno. Dziękuję (gen-cù-ie): grazie. Proszę (pròshe): per favore. Rachunek, proszę: il conto. Na zdrowie: salute! Basta la prima per strappare un sorriso.", "ok": "Dzień dobry!"}, {"id": "mancia", "s": 7, "b": 0, "x": 22, "y": 48, "ic": "💸", "clue": "nella via dei pierogi", "t": "Attenti al grazie", "d": "Un 10% di mancia è normale, se nello scontrino non c’è già «serwis». Ma se dite «dziękuję» mentre porgete i contanti, il cameriere capisce «tenga il resto». Prima il resto, poi il grazie. E l’acqua al tavolo si paga.", "ok": "Prima il resto"}, {"id": "domenica", "s": 8, "b": 0, "x": 74, "y": 50, "ic": "🛒", "clue": "domenica mattina", "t": "Domenica, saracinesche giù", "d": "In Polonia la domenica supermercati e centri commerciali restano chiusi per legge. Aperti Żabka, benzinai, bar, ristoranti e il mercatino. La spesa si fa sabato.", "ok": "Spesa fatta sabato"}, {"id": "buio", "s": 9, "b": 0, "x": 26, "y": 52, "ic": "🌅", "clue": "dalle foche", "t": "Il sole stacca alle 15:25", "d": "Sorge verso le 7:30 e tramonta alle 15:25. Foche, spiaggia e molo si fanno col sole: il pomeriggio lasciatelo alle luci del mercatino.", "ok": "Sveglia presto"}, {"id": "timbro", "s": 10, "b": 0, "x": 76, "y": 46, "ic": "🎫", "clue": "verso Sopot", "t": "Il biglietto va timbrato", "d": "Treni SKM: biglietto alla macchinetta o in app Koleo. Quello di carta si timbra nella macchinetta prima di salire, altrimenti per il controllore non esiste.", "ok": "Timbrato"}];
+
+const shineEl=document.getElementById('shine'),gemc=document.getElementById('gemc');let shineT=null,shineG=null;
+function gemCount(){gemc.textContent='✦ '+A.gems.length+' su '+GEMS.length+' luccichii'}
+function hideShine(){clearTimeout(shineT);shineEl.classList.remove('on');shineG=null}
+function placeShine(){hideShine();const g=GEMS.find(g=>g.s===cur&&g.b===beat);if(!g||A.gems.includes(g.id))return;
+ const bb=beat,cc=cur;shineT=setTimeout(()=>{if(beat!==bb||cur!==cc||trans||document.body.classList.contains('sheet-open'))return;
+  shineG=g;shineEl.style.left=g.x+'%';shineEl.style.top=g.y+'%';shineEl.querySelector('.lbl').textContent=A.gems.length?'':'qualcosa luccica…';shineEl.classList.add('on')},1400)}
+shineEl.addEventListener('pointerup',e=>e.stopPropagation());
+shineEl.addEventListener('click',()=>{const g=shineG;if(!g)return;hideShine();
+ if(!A.gems.includes(g.id)){A.gems.push(g.id);save()}gemCount();gemc.classList.add('pop');setTimeout(()=>gemc.classList.remove('pop'),400);
+ openSheet({type:'gem',id:g.id})});
+function gemSummary(){const got=GEMS.filter(g=>A.gems.includes(g.id)),miss=GEMS.filter(g=>!A.gems.includes(g.id));
+ let h='<label class="k">✦ Luccichii trovati: '+got.length+' su '+GEMS.length+'</label>';
+ h+=got.length===GEMS.length?'<p class="reveal"><b>Tutti presi.</b> Siete più preparati di metà dei turisti in piazza.</p>':got.length?'':'<p class="reveal">Nessuno? Erano lì che brillavano. Ecco gli indizi.</p>';
+ h+='<ul class="gl">'+got.map(g=>'<li>'+g.ic+' <b>'+esc(g.t)+'</b>'+esc(g.d)+'</li>').join('')+
+  miss.map(g=>'<li class="miss" data-gm="'+g.id+'">'+g.ic+' <b>Ne è rimasto uno '+esc(g.clue)+'</b>Toccate per svelarlo, o tornate indietro a cercarlo.</li>').join('')+'</ul>';return h}
+const PH={"1-0": ["Danzica", [["foto/dlugitarg_0.jpg", "Il municipio e Długi Targ, di sera", "Marcin Białek, CC BY-SA 4.0"], ["foto/dlugitarg_1.jpg", "Le case di Długi Targ", "Marcin Białek, CC BY-SA 4.0"], ["foto/dlugitarg_2.jpg", "La Corte di Artù", "Szczecinolog, CC BY-SA 4.0"]]], "1-1": ["Via Mariacka", [["foto/mariacka_0.jpg", "Via Mariacka e le sue scalinate", "tawa, CC BY-SA 3.0"], ["foto/mariacka_1.jpg", "Le terrazze di via Mariacka", "Gracjan Rötke, CC BY 3.0"]]], "1-2": ["La Strada Reale", [["foto/neptun_0.jpg", "La fontana del Nettuno", "Adam “Dziadek59” Maś…, CC BY-SA 3.0"], ["foto/neptun_1.jpg", "Il Nettuno e via Długa", "Araspaterka, CC BY-SA 3.0 pl"], ["foto/neptun_2.jpg", "Il Nettuno da vicino", "Marta Schuchardt, CC BY-SA 3.0 pl"]]], "3-0": ["La Gru", [["foto/zuraw_0.jpg", "La Gru sulla Motława", "DerHexer, CC BY-SA 3.0"], ["foto/zuraw_1.jpg", "La Gru e il lungofiume", "1bumer, CC BY-SA 3.0 pl"], ["foto/zuraw_2.jpg", "Długie Pobrzeże", "Diego Delso, CC BY-SA 3.0"]]], "3-2": ["Santa Maria", [["foto/mariacki_2.jpg", "La basilica di Santa Maria", "Gyddanyzc, CC0"], ["foto/mariacki_0.jpg", "La città vista dalla torre", "Aneta p, CC BY 4.0"], ["foto/mariacki_1.jpg", "Santa Maria di notte, dall’alto", "Aneta Pawska, CC BY-SA 4.0"]]], "5-1": ["Il mercatino", [["foto/jarmark_1.jpg", "Il mercatino a Targ Węglowy", "Аимаина хикари, CC0"], ["foto/jarmark_0.jpg", "Una casetta del mercatino", "Аимаина хикари, CC0"]]], "9-0": ["Hel", [["foto/hel_0.jpg", "Il faro di Hel", "DerHexer, CC BY-SA 3.0"], ["foto/hel_2.jpg", "Il faro da vicino", "Koefbac, CC BY-SA 4.0"], ["foto/hel_1.jpg", "La scala del faro", "DerHexer, CC BY-SA 3.0"]]], "9-1": ["Il Fokarium", [["foto/fokarium_1.jpg", "Il pasto delle foche", "czernik.jerzy, CC BY 3.0"], ["foto/fokarium_2.jpg", "Una foca grigia", "Zala, CC BY-SA 4.0"], ["foto/fokarium_0.jpg", "Le vasche del Fokarium", "Jersz, CC BY-SA 2.5"]]], "11-0": ["Sopot", [["foto/molo_1.jpg", "Il molo di Sopot", "Diego Delso, CC BY-SA 3.0"], ["foto/molo_2.jpg", "La spiaggia di Sopot", "Diego Delso, CC BY-SA 3.0"], ["foto/molo_0.jpg", "Il lungomare", "Diego Delso, CC BY-SA 3.0"]]], "11-2": ["Monte Cassino", [["foto/krzywy_0.jpg", "La Casa storta", "Wikimedia Commons, CC BY-SA 3.0"], ["foto/krzywy_1.jpg", "La Casa storta da vicino", "qbanez, CC BY 3.0"], ["foto/krzywy_2.jpg", "Monte Cassino, di sera", "Аимаина хикари, CC0"]]]};
+const VI=[{"ph": [["foto/mandu.jpg", "Pierogi (piatto tipico, non del locale)", "Deror_avi, CC BY-SA 3.0"], ["foto/pierogi_1.jpg", "Pierogi appena fatti", "Kulawik.pl, CC BY-SA 4.0"], ["foto/pierogi_0.jpg", "Pierogi ruskie con cipolla", "MOs810, CC BY-SA 4.0"], ["foto/dworzec_0.jpg", "La stazione, accanto al locale", "Diego Delso, CC BY-SA 3.0"]], "r": [["Google", "4,8", "17.519"], ["Tripadvisor", "4,5", "1.699"]], "q": ["«I migliori pierogi in città: lo capisci dalla fila che aspetta fuori.»", "«Impasto morbido e porzione generosa.»"], "src": "Wanderlog e HappyCow, letti il 27/11/2026", "tel": "+48583000000", "telL": "58 300 00 00", "book": null, "bn": "Non abbiamo trovato prenotazioni online: telefonate, oppure arrivate prima delle 19.", "h": "Tutti i giorni 11–22", "day": "sab", "t": "19:00", "what": "Cena"}, {"ph": [["foto/drukarnia.jpg", "Flat white (non del locale)", "GeorgeMichaelFarewell, CC BY-SA 4.0"], ["foto/mariacka_0.jpg", "Via Mariacka, dove si trova", "tawa, CC BY-SA 3.0"], ["foto/mariacka_1.jpg", "Le terrazze della via", "Gracjan Rötke, CC BY 3.0"]], "r": [["Google", "4,7", "5.534"], ["Tripadvisor", "4,5", "419"]], "q": ["«Il croissant è il migliore che abbia mai mangiato.»", "«Un caffè bello e tranquillo, perfetto per una pausa.»"], "src": "Wanderlog, letto il 27/11/2026", "tel": "+48510087064", "telL": "510 087 064", "book": null, "bn": "Niente prenotazioni online: è un caffè, si entra e ci si siede.", "h": "Orari diversi a seconda della fonte: di solito dalle 9–10 a sera. Controllate su Google Maps.", "day": "sab", "t": "10:30", "what": "Colazione"}, {"ph": [["foto/neptun.jpg", "Kotlet schabowy (non del locale)", "Silar, CC BY-SA 3.0"], ["foto/barmleczny_0.jpg", "Com’è un bar mleczny (questo è a Opole)", "Kamil Czaiński, CC BY-SA 4.0"], ["foto/dlugitarg_1.jpg", "Via Długa, dove si trova", "Marcin Białek, CC BY-SA 4.0"]], "r": [["Google", "3,4", "3.493"], ["Tripadvisor", "3,0", "270"]], "q": ["«Si spende pochissimo e il servizio è ottimo.»", "«I bar mleczny sono come mense: economici e veloci.»"], "src": "Wanderlog, letto il 27/11/2026", "tel": "+48583014988", "telL": "58 301 49 88", "book": null, "bn": "Self-service: niente prenotazione, si fa la fila al bancone.", "h": "Sab e dom 9–19 · lun 9–18", "day": "sab", "t": "13:00", "what": "Pranzo"}, {"ph": [["foto/bowke.jpg", "Żurek (non del locale)", "Toitoinebzh, CC BY-SA 3.0"], ["foto/sledz_0.jpg", "Aringhe, specialità della casa", "Inetta, CC BY-SA 3.0"], ["foto/zuraw_2.jpg", "Il lungofiume, dove si trova", "Diego Delso, CC BY-SA 3.0"]], "r": [["Google", "4,5", "6.053"], ["Tripadvisor", "4,5", "1.713"]], "q": ["«Provate lo smalec, lo strutto da spalmare: molto più buono di come sembra.»", "«Bel posto, ottimo servizio, ottimo cibo.»"], "src": "Wanderlog, letto il 27/11/2026; telefono e prenotazioni dal sito ufficiale", "tel": "+48583801111", "telL": "58 380 11 11", "book": "https://form.gdanskibowke.com/", "bn": "Si prenota dal modulo sul loro sito.", "h": "Tutti i giorni 11–22", "day": "sab", "t": "19:00", "what": "Cena"}, {"ph": [["foto/dzik.jpg", "Pierogi ruskie (non del locale)", "Maksym Kozlenko, CC BY-SA 4.0"], ["foto/piwna_0.jpg", "Via Piwna, dove si trova", "Adam “Dziadek59” Maś…, CC BY-SA 3.0"], ["foto/piwna_1.jpg", "Via Piwna e l’Arsenale", "Lilly90, CC BY-SA 3.0 pl"]], "r": [["Google", "3,7", "2.000"], ["Tripadvisor", "3,5", "672"]], "q": ["«Servizio cordiale e cibo davvero buono.»", "Un’altra recensione racconta pierogi arrivati freddi e un ordine sbagliato."], "src": "Wanderlog e In Your Pocket, letti il 27/11/2026", "tel": "+48583052676", "telL": "58 305 26 76", "book": null, "warn": "Attenzione: una fonte la dà come chiusa definitivamente. Prima di andarci controllate su Google Maps o telefonate.", "bn": "Nessuna prenotazione online trovata.", "h": "Indicato 11–22, non confermato", "day": "dom", "t": "19:00", "what": "Cena"}, {"ph": [["foto/montownia.jpg", "Zapiekanka (non del locale)", "MichalPL, CC BY-SA 4.0"], ["foto/stocznia_0.jpg", "Il Centro europeo di Solidarność, lì vicino", "Justyna Malinowska, CC BY-SA 4.0"], ["foto/stocznia_1.jpg", "Dentro il Centro di Solidarność", "Justyna Malinowska, CC BY-SA 4.0"]], "r": [["Google", "4,7", "6.689"], ["Tripadvisor", "4,5", "33"]], "q": ["«Grande, ma in qualche modo accogliente.»", "«Street food con tantissime cucine diverse.»"], "src": "Wanderlog, letto il 27/11/2026; orari e prenotazioni dal sito ufficiale", "tel": null, "book": "mailto:rezerwacje@foodhallpoland.pl", "bn": "Si prenota solo per email e rispondono in almeno 2 giorni lavorativi: per questo viaggio non conviene, si va e ci si siede.", "h": "Sab 11–24 · dom e lun 11–22", "day": "dom", "t": "19:30", "what": "Cena"}];
+const MAPS={"s0": {"sc": 1, "b": 2, "ctx": "city", "pts": [[54.34955, 18.6555], [54.3497, 18.6545], [54.3491, 18.6537], [54.3487, 18.6528], [54.34853, 18.65322]], "a": "Drukarnia", "z": "Nettuno", "m": [["piedi", "🚶", "4 min", "300 m"]]}, "l1": {"ctx": "city", "pts": [[54.34853, 18.65322], [54.3481, 18.656], [54.3484, 18.6571], [54.3497, 18.6574], [54.35063, 18.65732]], "a": "Nettuno", "z": "La Gru", "m": [["piedi", "🚶", "6 min", "450 m"]], "note": "Tutto pedonale"}, "l2": {"ctx": "city", "pts": [[54.35063, 18.65732], [54.3497, 18.6574], [54.3493, 18.6567], [54.3497, 18.6545], [54.3491, 18.6537], [54.3488, 18.6522], [54.3496, 18.6483], [54.3505, 18.647]], "a": "La Gru", "z": "Mercatino", "m": [["piedi", "🚶", "10 min", "900 m"]], "note": "Tutto pedonale"}, "cena": {"ctx": "city", "pts": [[54.3505, 18.647], [54.352, 18.6474], [54.354, 18.6466], [54.3552, 18.6458], [54.3557, 18.6455]], "a": "Mercatino", "z": "Mandu", "m": [["piedi", "🚶", "9 min", "700 m"], ["taxi", "🚕", "4 min", "15–20 zł"]]}, "hel": {"ctx": "city", "pts": [[54.3487, 18.652], [54.3496, 18.6483], [54.3505, 18.647], [54.354, 18.6466], [54.3557, 18.6444]], "a": "Strada Reale", "z": "Stazione", "m": [["piedi", "🚶", "15 min", "1,2 km"], ["taxi", "🚕", "5 min", "20–25 zł"]]}, "sopot": {"ctx": "region", "pts": [[54.3557, 18.644], [54.368, 18.629], [54.3807, 18.6058], [54.395, 18.585], [54.4116, 18.566], [54.43, 18.564], [54.4415, 18.563], [54.4469, 18.5712]], "a": "Danzica", "z": "Molo di Sopot", "m": [["treno", "🚆", "20 min", "12 km"], ["taxi", "🚕", "25 min", "60–80 zł"]]}, "volo": {"ctx": "region", "pts": [[54.4469, 18.5712], [54.4415, 18.563], [54.4116, 18.566], [54.395, 18.585], [54.3807, 18.6058], [54.379, 18.587], [54.3765, 18.53], [54.3795, 18.472], [54.3776, 18.4662]], "a": "Sopot", "z": "Aeroporto", "m": [["treno", "🚆", "circa 1 ora", "1 cambio"], ["taxi", "🚕", "25–30 min", "70–90 zł"]]}};
+const MCTX={city:{"streets": [[[54.3499, 18.6481], [54.3496, 18.6489], [54.34853, 18.65322], [54.3481, 18.656]], [[54.346, 18.6476], [54.3505, 18.647], [54.354, 18.6466], [54.356, 18.646]], [[54.3497, 18.6545], [54.3493, 18.6567]], [[54.3503, 18.6492], [54.3499, 18.6535]], [[54.3512, 18.6488], [54.3507, 18.6572]], [[54.3478, 18.6492], [54.3475, 18.655]], [[54.3474, 18.6571], [54.3512, 18.6574]], [[54.353, 18.647], [54.3528, 18.656]], [[54.3557, 18.642], [54.3557, 18.647]], [[54.3488, 18.6522], [54.3497, 18.6545]]], "water": [[54.344, 18.6578], [54.348, 18.6577], [54.3512, 18.6579], [54.356, 18.6585], [54.356, 18.6603], [54.3512, 18.6597], [54.348, 18.6595], [54.344, 18.6596]], "labels": [[54.34905, 18.6505, "Długa"], [54.3525, 18.6468, "Wały Jagiellońskie"], [54.35, 18.659, "Motława"], [54.3497, 18.653, "S. Maria"]]},region:{"streets": [[[54.3557, 18.644], [54.3807, 18.6058], [54.4116, 18.566], [54.4415, 18.563], [54.46, 18.55]], [[54.3807, 18.6058], [54.3765, 18.53], [54.3795, 18.472]]], "water": [[54.47, 18.556], [54.447, 18.576], [54.43, 18.588], [54.415, 18.61], [54.405, 18.64], [54.395, 18.67], [54.39, 18.7], [54.47, 18.7]], "labels": [[54.36, 18.625, "Danzica"], [54.387, 18.61, "Wrzeszcz"], [54.445, 18.548, "Sopot"], [54.374, 18.48, "Aeroporto"], [54.435, 18.63, "Golfo di Danzica"]]}};
+
+/* ---------- foto dei posti ---------- */
+const pcard=document.getElementById('pcard'),mapEl=document.getElementById('map');
+function phKey(){return cur+'-'+beat}
+function showPhotos(){const P=PH[phKey()];pcard.classList.remove('on');if(!P)return;const bb=beat,cc=cur;
+ setTimeout(()=>{if(beat!==bb||cur!==cc||trans)return;pcard.querySelector('img').src=P[1][0][0];pcard.querySelector('.pc-n').textContent='📷 '+P[1].length+' foto';pcard.classList.add('on')},700)}
+pcard.addEventListener('pointerup',e=>e.stopPropagation());mapEl.addEventListener('pointerup',e=>e.stopPropagation());
+pcard.addEventListener('click',()=>{const P=PH[phKey()];if(P)openSheet({type:'photos',title:P[0],imgs:P[1]})});
+function gallery(imgs){return '<div class="gal">'+imgs.map((x,i)=>'<figure><img src="'+x[0]+'" alt="'+esc(x[1])+'" loading="'+(i?'lazy':'eager')+'"><figcaption>'+esc(x[1])+'</figcaption><span class="gn">'+(i+1)+'/'+imgs.length+'</span></figure>').join('')+'</div>'+
+ (imgs.length>1?'<p class="note">Scorrete di lato per le altre foto →</p>':'')}
+function credits(imgs){return '<p class="note cr">Foto: '+imgs.map(x=>esc(x[2])).join(' · ')+', da Wikimedia Commons.</p>'}
+
+/* ---------- mappa dei tragitti, stile navigatore ---------- */
+let mapKey=null,mapPath=null,mapDot=null,mapMask=null;
+function mapFor(){return null;if(trans)return null;const sc=get(cur);if(sc.leg)return beat===sc.beats.length-1?sc.legKey:null;for(const k in MAPS){const M=MAPS[k];if(M.sc===cur&&M.b===beat)return k}return null}
+function proj(pts,all){const lat0=pts.reduce((a,p)=>a+p[0],0)/pts.length,cx=Math.cos(lat0*Math.PI/180);
+ const xs=pts.map(p=>p[1]*cx),ys=pts.map(p=>-p[0]);let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const VW=340,VH=150,pad=26;let w=x1-x0||1e-4,h=y1-y0||1e-4;const sc=Math.min((VW-2*pad)/w,(VH-2*pad-26)/h);
+ const ox=(VW-w*sc)/2,oy=(VH-26-h*sc)/2+26;return p=>[ox+(p[1]*cx-x0)*sc,oy+(-p[0]-y0)*sc]}
+const DIRS={"s0": {"o": "Drukarnia, Mariacka 36, Gdańsk", "d": "Fontanna Neptuna, Gdańsk", "piedi": ["Da Drukarnia vai a sinistra su via Mariacka, verso la basilica (100 m)", "Costeggia la basilica e scendi verso via Długa (150 m)", "Su Długi Targ: il Nettuno è davanti alla Corte di Artù"]}, "l1": {"o": "Fontanna Neptuna, Gdańsk", "d": "Żuraw, Gdańsk", "piedi": ["Dal Nettuno vai verso est su Długi Targ (200 m)", "Passa sotto la Porta Verde, fino al fiume", "Gira a sinistra sul lungofiume Długie Pobrzeże (250 m)", "La Gru è davanti a te, sull’acqua"]}, "l2": {"o": "Żuraw, Gdańsk", "d": "Targ Węglowy, Gdańsk", "piedi": ["Dalla Gru torna indietro sul lungofiume fino alla porta di via Mariacka (100 m)", "Percorri via Mariacka fino a Santa Maria (200 m)", "Scendi su via Długa e gira a destra (150 m)", "Via Długa fino alla Porta d’Oro (400 m)", "Passata la porta, il mercatino è davanti: Targ Węglowy"]}, "cena": {"o": "Targ Węglowy, Gdańsk", "d": "Pierogarnia Mandu, Elżbietańska 4/8, Gdańsk", "piedi": ["Da Targ Węglowy vai a nord lungo Wały Jagiellońskie (400 m)", "Al grande incrocio prosegui dritto, verso la stazione (200 m)", "Gira a destra in via Elżbietańska: Mandu è al numero 4/8"], "taxi": ["Aprite Bolt o Uber", "Destinazione: Pierogarnia Mandu, Elżbietańska 4/8", "Prezzo visto prima: circa 15–20 zł", "In 4 minuti siete lì"]}, "hel": {"o": "Długi Targ, Gdańsk", "d": "Gdańsk Główny", "piedi": ["Da via Długa vai verso la Porta d’Oro (300 m)", "Prosegui a nord lungo Wały Jagiellońskie (600 m)", "La stazione è il palazzo di mattoni rossi con la torre, sulla sinistra", "Binario del treno per Hel: sull’app Koleo"], "taxi": ["Aprite Bolt o Uber", "Destinazione: Gdańsk Główny (stazione)", "Prezzo visto prima: circa 20–25 zł", "In 5 minuti siete al treno"]}, "sopot": {"o": "Gdańsk Główny", "d": "Molo w Sopocie", "treno": ["A piedi fino a Gdańsk Główny (15 minuti dal centro)", "Treno SKM direzione Gdynia o Wejherowo, ogni 10–15 minuti", "Scendete a Sopot, dopo circa 20 minuti", "Giù per via Monte Cassino fino al molo (800 m, 10 minuti)"], "taxi": ["Aprite Bolt o Uber dall’albergo", "Destinazione: Molo w Sopocie", "Prezzo visto prima: circa 60–80 zł", "Circa 25 minuti"]}, "volo": {"o": "Molo w Sopocie", "d": "Port Lotniczy Gdańsk", "treno": ["Dal molo su per via Monte Cassino fino alla stazione di Sopot (10 minuti)", "SKM direzione Gdańsk Śródmieście: scendete a Gdańsk Wrzeszcz (circa 12 minuti)", "Cambio: treno PKM per «Port Lotniczy», l’aeroporto (circa 20 minuti)", "Partite entro le 12: ai controlli entro le 13:15"], "taxi": ["Aprite Bolt o Uber", "Destinazione: Lotnisko Gdańsk (aeroporto)", "Prezzo visto prima: circa 70–90 zł", "Circa 25–30 minuti: partite entro le 12:30"]}};
+function dirsHtml(key,sel){const D=DIRS[key];if(!D)return '';const st=D[sel]||D.piedi||D.treno||[];const tm={piedi:'walking',taxi:'driving',treno:'transit'}[sel]||'walking';
+ const g='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(D.o)+'&destination='+encodeURIComponent(D.d)+'&travelmode='+tm;
+ return '<ol class="dirs">'+st.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol><div class="mgo"><a href="'+g+'" target="_blank" rel="noopener">Apri il percorso in Google Maps</a></div>'}
+function buildMap(key){const M=MAPS[key],C2=MCTX[M.ctx],P=proj(M.pts);const d=a=>a.map((p,i)=>(i?'L':'M')+P(p).map(v=>v.toFixed(1)).join(' ')).join('');
+ const sel=A[key]||M.m[0][0],mode=M.m.find(m=>m[0]===sel)||M.m[0],dots=mode[0]==='piedi';
+ const st=C2.streets.map(a=>d(a)).join('');const [ax,ay]=P(M.pts[0]),[zx,zy]=P(M.pts[M.pts.length-1]);
+ let h='<svg viewBox="0 0 340 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="340" height="150" fill="#f1f3f4"/>'+
+  '<path d="'+d(C2.water)+'Z" fill="#aadaff"/>'+
+  '<path d="'+st+'" fill="none" stroke="#dadce0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>'+
+  '<path d="'+st+'" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>'+
+  C2.labels.map(l=>{const [x,y]=P(l);return '<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" font-size="8.5" fill="#70757a" text-anchor="middle" font-family="Instrument Sans,system-ui">'+esc(l[2])+'</text>'}).join('')+
+  '<mask id="mk"><path id="mkp" d="'+d(M.pts)+'" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/></mask>'+
+  '<path d="'+d(M.pts)+'" fill="none" stroke="#1a73e8" stroke-opacity=".22" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"'+(dots?' stroke-dasharray="0 8"':'')+'/>'+
+  '<path id="rt" d="'+d(M.pts)+'" fill="none" stroke="#1a73e8" stroke-width="'+(dots?5:5.5)+'" stroke-linecap="round" stroke-linejoin="round"'+(dots?' stroke-dasharray="0 8"':'')+' mask="url(#mk)"/>'+
+  '<circle cx="'+ax.toFixed(1)+'" cy="'+ay.toFixed(1)+'" r="5" fill="#fff" stroke="#1a73e8" stroke-width="3"/>'+
+  '<g transform="translate('+zx.toFixed(1)+' '+zy.toFixed(1)+')"><path d="M0 0C-2-5-8-8-8-14a8 8 0 0 1 16 0c0 6-6 9-8 14Z" fill="#ea4335" stroke="#b3261e" stroke-width="1"/><circle cy="-14" r="3" fill="#7a1c14"/></g>'+
+  '<circle id="me" r="6" fill="#1a73e8" stroke="#fff" stroke-width="2.5"/>'+
+  '<text x="'+(ax).toFixed(1)+'" y="'+(ay+16).toFixed(1)+'" font-size="9.5" font-weight="600" fill="#3c4043" text-anchor="middle" font-family="Instrument Sans,system-ui" paint-order="stroke" stroke="#fff" stroke-width="3">'+esc(M.a)+'</text>'+
+  '<text x="'+(zx+(zx>250?-11:11)).toFixed(1)+'" y="'+(zy-10).toFixed(1)+'" font-size="9.5" font-weight="600" fill="#3c4043" text-anchor="'+(zx>250?'end':'start')+'" font-family="Instrument Sans,system-ui" paint-order="stroke" stroke="#fff" stroke-width="3">'+esc(M.z)+'</text></svg>';
+ h+='<div class="mchips">'+M.m.map(m=>'<span class="mc'+(m[0]===sel?' on':'')+'"><b>'+m[1]+' '+esc(m[2])+'</b> '+esc(m[3])+'</span>').join('')+(M.note?'<span class="mc">'+esc(M.note)+'</span>':'')+'</div>';
+ h='<div class="mwrap">'+h+'</div>'+dirsHtml(key,sel);
+ mapEl.innerHTML=h;mapPath=mapEl.querySelector('#rt');mapDot=mapEl.querySelector('#me');mapMask=mapEl.querySelector('#mkp');mapKey=key+':'+sel}
+function mapProgress(key){const M=MAPS[key],sc=get(cur);const b=sc.leg?sc.beats.length-1:M.b;return clamp(k-(b-1),0,1)}
+function updateMap(){const key=mapFor();if(!key){if(mapEl.classList.contains('on'))mapEl.classList.remove('on');return}
+ const sel=A[key]||MAPS[key].m[0][0];if(mapKey!==key+':'+sel)buildMap(key);if(!mapEl.classList.contains('on'))mapEl.classList.add('on');
+ const p=mapProgress(key);mapMask.setAttribute('stroke-dashoffset',(1-p).toFixed(4));
+ const li=mapEl.querySelectorAll('.dirs li');if(li.length){const n=Math.min(li.length-1,Math.floor(p*li.length*.999));li.forEach((x,i)=>{x.classList.toggle('now',i===n);x.classList.toggle('done',i<n)})}
+ try{const L=mapPath.getTotalLength(),pt=mapPath.getPointAtLength(L*p);mapDot.setAttribute('cx',pt.x.toFixed(1));mapDot.setAttribute('cy',pt.y.toFixed(1))}catch(e){}}
+
+VI[0].ig='pierogarniamandu';VI[1].wa='48510087064';
+const DEN={sab:'Saturday 28 November',dom:'Sunday 29 November',lun:'Monday 30 November'};
+function engMsg(i){const c=A.venues[i];return 'Hello! We would like to book a table for '+(c.n||2)+' people on '+DEN[c.day]+' at '+c.t+'.'+((A.name||'').trim()?' Name: '+A.name.trim()+'.':'')+' Thank you very much!'}
+
+/* ---------- navigatore: mappa vera (OpenStreetMap) che segue il cammino ---------- */
+let NAVD=null;const LAT0=54.4,LON0=18.6,KX=Math.cos(LAT0*Math.PI/180)*111320,KY=110540;
+const mx=p=>[(p[1]-LON0)*KX,-(p[0]-LAT0)*KY];
+function prepCtx(list){return list.map(w=>{const pts=w[2].map(mx);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;pts.forEach(q=>{x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])});return {c:w[0],pts,bb:[x0,y0,x1,y1]}})}
+fetch('nav_data.json').then(r=>r.json()).then(d=>{NAVD={nav:d.nav,city:prepCtx(d.city),region:prepCtx(d.region)};
+ Object.values(NAVD.nav).forEach(m=>Object.values(m).forEach(r=>{r.P=r.pts.map(mx);r.C=[0];for(let i=1;i<r.P.length;i++)r.C.push(r.C[i-1]+Math.hypot(r.P[i][0]-r.P[i-1][0],r.P[i][1]-r.P[i-1][1]));r.LL=r.C[r.C.length-1]}))}).catch(()=>{});
+const navEl=document.getElementById('nav'),nc=document.getElementById('navc'),nx=nc.getContext('2d'),mapre=document.getElementById('mapre');
+let NV=null;
+function routeAt(r,d){d=clamp(d,0,r.LL);let i=1;while(i<r.C.length-1&&r.C[i]<d)i++;const a=r.P[i-1],b=r.P[i],u=(d-r.C[i-1])/((r.C[i]-r.C[i-1])||1);return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]}
+function navMode(key){const m=NAVD&&NAVD.nav[key];if(!m)return null;const sel=A[key];return m[sel]?sel:(m.piedi?'piedi':Object.keys(m)[0])}
+function openNav(key){if(!NAVD)return;const mode=navMode(key);if(!mode)return;const r=NAVD.nav[key][mode];
+ const region=r.zoom==='region',T=region?18:clamp(r.LL/85,9,16);
+ NV={key,mode,r,t0:performance.now(),T:T*1000,z:region?(r.LL>25000?.045:.07):(mode==='taxi'?1.5:2.7),ctx:region?NAVD.region:NAVD.city,head:null,done:false};
+ const D=DIRS[key];if(D){const tm={piedi:'walking',taxi:'driving',treno:'transit'}[mode];document.getElementById('ngm').href='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(D.o)+'&destination='+encodeURIComponent(D.d)+'&travelmode='+tm}
+ document.getElementById('nmode').textContent={piedi:'🚶 a piedi',taxi:'🚕 taxi',treno:'🚆 treno'}[mode];
+ document.getElementById('nx').textContent='Chiudi';hideShine();mapre.classList.remove('on');navEl.classList.add('on');navSize();requestAnimationFrame(navFrame)}
+function closeNav(){if(!NV)return;NV=null;navEl.classList.remove('on');const sc=get(cur);if((sc.leg&&beat===sc.beats.length-1)||(MAPS.s0.sc===cur&&MAPS.s0.b===beat))mapre.classList.add('on')}
+function navSize(){const r=nc.getBoundingClientRect(),dp=Math.min(2,devicePixelRatio||1);nc.width=Math.round(nc.offsetWidth*dp);nc.height=Math.round(nc.offsetHeight*dp);nc._dp=dp}
+addEventListener('resize',()=>{if(NV)navSize()});
+const fmtM=m=>m>=1000?(m/1000).toFixed(1).replace('.',',')+' km':Math.max(10,Math.round(m/10)*10)+' m';
+function arrow(t){return /arrivati/.test(t)?'🏁':/Treno|SKM|PKM/.test(t)?'🚆':/rotonda/.test(t)?'⟳':/Tornate/.test(t)?'↶':/Tenete la destra/.test(t)?'↗':/Tenete la sinistra/.test(t)?'↖':/destra/.test(t)?'↱':/sinistra/.test(t)?'↰':/piedi/.test(t)?'🚶':'↑'}
+function navFrame(now){if(!NV)return;const V=NV,r=V.r,W=nc.width,H=nc.height,dp=nc._dp||1;
+ const u=clamp((now-V.t0)/V.T,0,1),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+ const dd=r.LL*clamp(.02+.98*(u*.7+e*.3),0,1),pos=routeAt(r,dd),look=routeAt(r,Math.min(r.LL,dd+(V.ctx===NAVD.region?600:22)));
+ let h=Math.atan2(look[1]-pos[1],look[0]-pos[0]);if(Math.hypot(look[0]-pos[0],look[1]-pos[1])<1&&V.head!==null)h=V.head;
+ if(V.head===null)V.head=h;else{let dh=h-V.head;while(dh>Math.PI)dh-=2*Math.PI;while(dh<-Math.PI)dh+=2*Math.PI;V.head+=dh*.08}
+ const z=V.z*dp;nx.setTransform(1,0,0,1,0,0);nx.fillStyle='#eef0f1';nx.fillRect(0,0,W,H);
+ nx.save();nx.translate(W/2,H*.72);nx.rotate(-Math.PI/2-V.head);nx.scale(z,z);nx.translate(-pos[0],-pos[1]);
+ const R=Math.hypot(W,H)/z*.75,vx0=pos[0]-R,vx1=pos[0]+R,vy0=pos[1]-R,vy1=pos[1]+R;nx.lineCap='round';nx.lineJoin='round';
+ const vis=V.ctx.filter(w=>w.bb[2]>vx0&&w.bb[0]<vx1&&w.bb[3]>vy0&&w.bb[1]<vy1);
+ const path=w=>{nx.beginPath();w.pts.forEach((q,i)=>i?nx.lineTo(q[0],q[1]):nx.moveTo(q[0],q[1]))};
+ const px=v=>v/z*dp;
+ vis.forEach(w=>{if(w.c==='coastline'){path(w);nx.strokeStyle='#aadaff';nx.lineWidth=Math.max(260,px(10));nx.stroke()}});
+ vis.forEach(w=>{if(w.c==='river'||w.c==='canal'){path(w);nx.strokeStyle='#aadaff';nx.lineWidth=w.c==='river'?55:18;nx.stroke()}});
+ vis.forEach(w=>{if(w.c==='yes'||w.c==='building'||(!/^(primary|secondary|tertiary|residential|pedestrian|living_street|unclassified|service|footway|river|canal|motorway|trunk|coastline|rail)$/.test(w.c))){if(w.pts.length>2){path(w);nx.closePath();nx.fillStyle='#e2e0dc';nx.fill();nx.strokeStyle='#d6d3ce';nx.lineWidth=px(1);nx.stroke()}}});
+ const RW={motorway:40,trunk:32,primary:20,secondary:16,tertiary:13,residential:9,unclassified:9,living_street:8,pedestrian:9,service:6,footway:3.5};
+ const roads=vis.filter(w=>RW[w.c]);
+ roads.forEach(w=>{path(w);nx.strokeStyle='#d0d4d8';nx.lineWidth=Math.max(RW[w.c]+3,px(RW[w.c]>15?5:3));nx.stroke()});
+ roads.forEach(w=>{path(w);nx.strokeStyle=/motorway|trunk/.test(w.c)?'#fbd27a':/primary/.test(w.c)?'#fde8a6':'#fff';nx.lineWidth=Math.max(RW[w.c],px(RW[w.c]>15?3.5:2));nx.stroke()});
+ vis.forEach(w=>{if(w.c==='rail'){path(w);nx.strokeStyle='#9aa0a6';nx.lineWidth=px(2.5);nx.setLineDash([px(8),px(6)]);nx.stroke();nx.setLineDash([])}});
+ /* percorso: fatto in grigio, da fare in blu (a piedi: pallini) */
+ const rp=(a,b)=>{nx.beginPath();let first=true;for(let i=0;i<r.P.length;i++){if(r.C[i]<a&&!(i+1<r.P.length&&r.C[i+1]>a))continue;if(r.C[i]>b)break;const q=r.P[i];first?nx.moveTo(q[0],q[1]):nx.lineTo(q[0],q[1]);first=false}};
+ rp(dd,r.LL);nx.moveTo(pos[0],pos[1]);
+ if(V.mode==='piedi'){rp(dd,r.LL);nx.strokeStyle='#1a73e8';nx.lineWidth=px(9);nx.setLineDash([0,px(15)]);nx.stroke();nx.setLineDash([])}
+ else{rp(dd,r.LL);nx.strokeStyle='#1557b0';nx.lineWidth=px(11);nx.stroke();rp(dd,r.LL);nx.strokeStyle='#4285f4';nx.lineWidth=px(7.5);nx.stroke()}
+ rp(0,dd);nx.lineTo(pos[0],pos[1]);nx.strokeStyle='#a8adb3';nx.lineWidth=px(V.mode==='piedi'?6:7);nx.stroke();
+ const E=r.P[r.P.length-1];nx.save();nx.translate(E[0],E[1]);nx.rotate(Math.PI/2+V.head);nx.scale(px(1),px(1));nx.fillStyle='#ea4335';nx.beginPath();nx.moveTo(0,0);nx.bezierCurveTo(-4,-10,-14,-14,-14,-26);nx.arc(0,-26,14,Math.PI,0);nx.bezierCurveTo(14,-14,4,-10,0,0);nx.fill();nx.fillStyle='#a50e0e';nx.beginPath();nx.arc(0,-26,5,0,7);nx.fill();nx.restore();
+ nx.restore();
+ /* il puntino blu con il cono di direzione */
+ const cx=W/2,cy=H*.72,s1=dp;const g=nx.createRadialGradient(cx,cy-26*s1,0,cx,cy-26*s1,60*s1);g.addColorStop(0,'rgba(26,115,232,.35)');g.addColorStop(1,'rgba(26,115,232,0)');
+ nx.fillStyle=g;nx.beginPath();nx.moveTo(cx,cy);nx.arc(cx,cy,60*s1,-Math.PI/2-.5,-Math.PI/2+.5);nx.closePath();nx.fill();
+ nx.fillStyle='#fff';nx.beginPath();nx.arc(cx,cy,12*s1,0,7);nx.fill();nx.fillStyle='#1a73e8';nx.beginPath();nx.arc(cx,cy,8.5*s1,0,7);nx.fill();
+ /* indicazioni */
+ const st=r.steps;let ci=0;for(let i=0;i<st.length;i++)if(st[i][0]<=dd+3)ci=i;const nxt=st[Math.min(ci+1,st.length-1)],arrived=u>=1||ci===st.length-1;
+ const txt=arrived?st[st.length-1][1]:nxt[1];document.getElementById('nic').textContent=arrow(txt);document.getElementById('ntx').textContent=txt;
+ document.getElementById('nsub').textContent=arrived?'':('tra '+fmtM(Math.max(0,nxt[0]-dd))+(ci===0?'':' · ora: '+st[ci][1].toLowerCase()));
+ const left=Math.max(0,r.LL-dd);document.getElementById('neta').textContent=arrived?'Arrivati':Math.max(1,Math.round(r.min*left/r.LL))+' min';
+ document.getElementById('nrem').textContent=arrived?'':fmtM(left);document.getElementById('nst').textContent=st[ci][2]?'Siete su '+st[ci][2]:'';
+ if(arrived&&!V.done){V.done=true;document.getElementById('nx').textContent='Avanti →'}
+ requestAnimationFrame(navFrame)}
+document.getElementById('nx').onclick=()=>{const fin=NV&&NV.done;closeNav();if(fin)next()};
+mapre.addEventListener('pointerup',e=>e.stopPropagation());mapre.onclick=()=>{const sc=get(cur);openNav(sc.leg?sc.legKey:'s0')};
+let ny0=null;navEl.addEventListener('pointerdown',e=>{ny0=e.clientY});
+navEl.addEventListener('pointerup',e=>{e.stopPropagation();if(ny0===null)return;const dy=e.clientY-ny0;ny0=null;if(dy<-45){closeNav();next()}else if(dy>45){closeNav();prev()}});
+navEl.addEventListener('wheel',e=>{e.stopPropagation()},{passive:true});
+
+/* ---------- ripartenza: dall'inizio, risposte salvate ---------- */
+function hasAns(){return Object.keys(A.quiz).length||A.taste.length||A.gems.length||Object.keys(A.venues).length||['market','seals','sopot',...Object.keys(LEGS)].some(k=>A[k])}
+function goTo(i){closeNav();closeSheet();trans=null;cur=i;kFrom=k=0;kT=0;setBeat(0,true);trim();if(i+1<builders.length)get(i+1)}
+function restartFresh(){A={quiz:{},taste:[],note:"",gems:[],venues:{}};save();gemCount();goTo(0)}
+let lastAct=Date.now(),hiddenAt=0;
+['pointerdown','wheel','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now()},{passive:true,capture:true}));
+function idleReset(){lastCur=-1;goTo(0)}
+setInterval(()=>{if(document.visibilityState==='visible'&&Date.now()-lastAct>5*60e3&&!(cur===0&&beat===0)){lastAct=Date.now();idleReset()}},15000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>5*60e3){hiddenAt=0;lastAct=Date.now();idleReset()}});
+/* ---------- calendario ---------- */
+const DAYS={sab:['sabato 28','20261128'],dom:['domenica 29','20261129'],lun:['lunedì 30','20261130']};
+function utc(day,t){const [hh,mm]=t.split(':').map(Number);const d=new Date(Date.UTC(2026,10,+DAYS[day][1].slice(6),hh-1,mm));const f=x=>x.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';return [f(d),f(new Date(d.getTime()+90*60000))]}
+function calLinks(i){const f=FOOD[i],v=VI[i],c=A.venues[i];const [a,b]=utc(c.day,c.t);const title=v.what+' da '+f.n;
+ const g='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title)+'&dates='+a+'/'+b+'&location='+encodeURIComponent(f.a+', Gdańsk')+'&details='+encodeURIComponent('Danzica, 28–30 novembre')+'&ctz=Europe/Warsaw';
+ const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//danzica//viaggio//IT','BEGIN:VEVENT','UID:'+i+'-'+a+'@danzica','DTSTAMP:20261127T120000Z','DTSTART:'+a,'DTEND:'+b,'SUMMARY:'+title,'LOCATION:'+f.a+'\\, Gdańsk','END:VEVENT','END:VCALENDAR'].join('\r\n');
+ return {g,ics:'data:text/calendar;charset=utf-8,'+encodeURIComponent(ics),file:title.replace(/\s+/g,'_')+'.ics'}}
+
+/* ================= SCENA 0: ATTERRAGGIO, SCALETTA, AEROPORTO ================= */
+function textPlane(w,h,pw,ph,fn,basic){const m=new T.Mesh(new T.PlaneGeometry(pw,ph),new T.MeshBasicMaterial({map:canvasTex(w,h,fn),transparent:true,toneMapped:false}));return m}
+function sceneIntro(){
+ const s=new T.Scene();const cam=new T.PerspectiveCamera(55,1,.1,4000);
+ s.fog=new T.Fog(C('#0b1220'),220,1500);
+ s.add(skyDome([.015,.025,.07],[.07,.07,.12],V(0,.04,-1),[.14,.09,.06],2.5));
+ s.add(new T.HemisphereLight(C('#2d3d5c'),C('#120e0a'),.7));
+ /* la pista */
+ const ground=new T.Mesh(new T.PlaneGeometry(5000,5000),new T.MeshStandardMaterial({color:C('#0d1114'),roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.05;s.add(ground);
+ const rt=canvasTex(256,1024,(x,w,h)=>{x.fillStyle='#24282e';x.fillRect(0,0,w,h);for(let i=0;i<3000;i++){x.fillStyle=`rgba(255,255,255,${Math.random()*.05})`;x.fillRect(Math.random()*w,Math.random()*h,2,2)}x.fillStyle='#e9e9e9';x.fillRect(w/2-5,0,10,h*.45);x.fillRect(12,0,7,h);x.fillRect(w-19,0,7,h)});
+ rt.wrapS=rt.wrapT=T.RepeatWrapping;rt.repeat.set(1,26);
+ const rw=new T.Mesh(new T.PlaneGeometry(46,1500),new T.MeshStandardMaterial({map:rt,roughness:.55}));rw.rotation.x=-Math.PI/2;rw.position.z=-600;s.add(rw);
+ for(let z=150;z>-1340;z-=30)for(const x of[-24,24]){const l=sprite('#fff1d6',[1.8,1.8]);l.position.set(x,.5,z);s.add(l)}
+ for(let x=-22;x<=22;x+=4){const l=sprite('#7dffa6',[1.6,1.6]);l.position.set(x,.4,150);s.add(l)}
+ for(let x=-22;x<=22;x+=4){const l=sprite('#ff4a3a',[1.6,1.6]);l.position.set(x,.4,-1345);s.add(l)}
+ for(let z=180;z<=500;z+=30)for(let x=-6;x<=6;x+=3){const l=sprite('#ffd27a',[2,2]);l.position.set(x,.6,z);s.add(l)}
+ const rabbit=sprite('#ffffff',[7,7]);s.add(rabbit);
+ seed=5;for(let i=0;i<70;i++){const l=sprite(i%3?'#ffc979':'#ffe9c4',[18+rnd()*60,6+rnd()*14],.22+rnd()*.25);l.position.set(-1500+rnd()*3000,4+rnd()*20,-1350-rnd()*500);s.add(l)}
+ for(let i=0;i<260;i++){const l=sprite(rnd()<.8?'#ffcf8a':'#cfe3ff',[2.5,2.5],.8);l.position.set(-1600+rnd()*3200,1.5,-1300-rnd()*700);s.add(l)}
+ /* il piazzale e il terminal (più in là, ci si arriva con uno stacco) */
+ const g2=new T.Group();g2.position.x=3000;s.add(g2);
+ const ap=new T.Mesh(new T.PlaneGeometry(500,400),new T.MeshStandardMaterial({color:C('#2b3035'),roughness:.35,metalness:.1}));ap.rotation.x=-Math.PI/2;g2.add(ap);
+ const term=new T.Mesh(new T.BoxGeometry(170,22,30),new T.MeshStandardMaterial({color:C('#18222e'),roughness:.3,metalness:.6}));term.position.set(0,11,-75);g2.add(term);
+ const win=textPlane(1024,128,166,18,(x,w,h)=>{for(let i=0;i<64;i++)for(let j=0;j<4;j++){x.fillStyle=Math.random()<.85?`rgba(255,${200+Math.random()*40|0},${140+Math.random()*60|0},${.55+Math.random()*.45})`:'rgba(40,60,80,.6)';x.fillRect(i*16+1,j*32+2,14,28)}});win.position.set(0,10,-59.8);g2.add(win);
+ const sign=textPlane(1024,160,70,11,(x,w,h)=>{x.fillStyle='#fff';x.font='900 92px "Big Shoulders Display",sans-serif';x.textAlign='center';x.fillText('GDAŃSK',w/2,96);x.font='600 34px "Instrument Sans",sans-serif';x.fillStyle='#ffd08a';x.fillText('LECH WAŁĘSA AIRPORT',w/2,146)});sign.position.set(0,27,-59.5);g2.add(sign);
+ const door=new T.Mesh(new T.PlaneGeometry(16,5),new T.MeshBasicMaterial({color:C('#fff1d8')}));door.position.set(0,2.5,-59.7);g2.add(door);
+ for(const x of[-60,-20,20,60]){const pl=sprite('#ffb85c',[14,14],.9);pl.position.set(x,24,-10);g2.add(pl);const L=new T.PointLight(C('#ffb35c'),2.4,90,2);L.position.set(x,22,-10);g2.add(L)}
+ const fus=new T.Mesh(new T.CylinderGeometry(3.4,3.4,46,32,1,true),new T.MeshStandardMaterial({color:C('#e9edf0'),roughness:.4,metalness:.2,side:T.DoubleSide}));fus.rotation.x=Math.PI/2;fus.position.set(-7.5,4.2,46);g2.add(fus);
+ const stepM=new T.MeshStandardMaterial({color:C('#8a9096'),roughness:.5,metalness:.5});
+ for(let i=0;i<12;i++){const st=new T.Mesh(new T.BoxGeometry(2.6,.12,.75),stepM);st.position.set(-2,4.1-i*.35,42-i*.75);g2.add(st)}
+ for(const x of[-3.4,-.6]){const rail=new T.Mesh(new T.BoxGeometry(.08,.08,9.5),stepM);rail.position.set(x,3.2,37.6);rail.rotation.x=-.44;g2.add(rail)}
+ /* dentro l'aeroporto */
+ const g3=new T.Group();g3.position.x=6000;s.add(g3);
+ const fl=new T.Mesh(new T.PlaneGeometry(90,140),new T.MeshStandardMaterial({color:C('#c9ced2'),roughness:.12,metalness:.15}));fl.rotation.x=-Math.PI/2;g3.add(fl);
+ const ce=new T.Mesh(new T.PlaneGeometry(90,140),new T.MeshStandardMaterial({color:C('#e6e9ec'),roughness:.9}));ce.rotation.x=Math.PI/2;ce.position.y=13;g3.add(ce);
+ for(let x=-28;x<=28;x+=8){const strip=new T.Mesh(new T.BoxGeometry(.9,.15,120),new T.MeshBasicMaterial({color:C('#ffffff')}));strip.position.set(x,12.9,0);g3.add(strip)}
+ for(const z of[30,0,-30]){const L=new T.PointLight(C('#fff6ea'),1.6,70,2);L.position.set(0,11,z);g3.add(L)}
+ for(const x of[-45,45]){const w=new T.Mesh(new T.PlaneGeometry(140,13),new T.MeshStandardMaterial({color:C('#dfe3e6'),roughness:.8}));w.rotation.y=x<0?Math.PI/2:-Math.PI/2;w.position.set(x,6.5,0);g3.add(w)}
+ const back=new T.Mesh(new T.PlaneGeometry(90,13),new T.MeshStandardMaterial({color:C('#d5dade'),roughness:.8}));back.position.set(0,6.5,-62);g3.add(back);
+ const board=textPlane(1024,256,46,11.5,(x,w,h)=>{x.fillStyle='#0f1a24';x.fillRect(0,0,w,h);x.fillStyle='#f0a43a';x.font='900 96px "Big Shoulders Display",sans-serif';x.textAlign='center';x.fillText('WITAMY W GDAŃSKU',w/2,120);x.fillStyle='#ffffff';x.font='600 46px "Instrument Sans",sans-serif';x.fillText('Welcome to Gdańsk',w/2,196)});board.position.set(0,7.2,-61.8);g3.add(board);
+ const pilM=new T.MeshStandardMaterial({color:C('#f2f4f5'),roughness:.4});for(const x of[-18,18])for(const z of[20,-15]){const pil=new T.Mesh(new T.CylinderGeometry(.9,.9,13,20),pilM);pil.position.set(x,6.5,z);g3.add(pil)}
+ const KF=[{t:0,p:[0,95,640],l:[0,0,-300]},{t:2.6,p:[0,40,370],l:[0,0,-420]},{t:4.6,p:[0,6.5,95],l:[0,1,-520]},{t:5.4,p:[0,2.4,-40],l:[0,1.6,-620]},{t:6.5,p:[0,2.1,-175],l:[0,1.7,-720]},
+  {t:6.5,p:[2998,5.6,44.5],l:[2998,2.2,0]},{t:8.2,p:[2998,1.8,31],l:[2998,3.2,-40]},{t:9.4,p:[2998,1.8,-12],l:[2998,3.5,-70]},
+  {t:9.4,p:[6000,1.8,48],l:[6000,6,-62]},{t:14,p:[6000,1.85,16],l:[6000,6.6,-62]}];
+ const flash=document.getElementById('flash'),startb=document.getElementById('startb');
+ let t0=null,last=0,said=false;
+ const sc={scene:s,cam,day:'28',dname:'ore 00:30',place:'atterraggio',snow:.45,beats:[{text:'',dur:1}],intro:true,done:false,
+  restart(){t0=null;said=false;sc.done=false;startb.classList.remove('on');document.body.classList.remove('intro-ready')},
+  skip(){if(t0!==null)t0=Math.min(t0,last-9.5)},
+  update(t,k){if(t0===null)t0=t;last=t;const tt=t-t0;sc.snow=tt>9.4?0:.45;
+   let i=0;while(i<KF.length-2&&KF[i+1].t<=tt)i++;const a=KF[i],b=KF[i+1];let u=b.t>a.t?clamp((tt-a.t)/(b.t-a.t),0,1):1;if(i===KF.length-2)u=sstep(0,1,u);
+   cam.position.set(lerp(a.p[0],b.p[0],u),lerp(a.p[1],b.p[1],u),lerp(a.p[2],b.p[2],u));cam.lookAt(lerp(a.l[0],b.l[0],u),lerp(a.l[1],b.l[1],u),lerp(a.l[2],b.l[2],u));
+   if(tt<5)cam.rotateZ(Math.sin(tt*.9)*.025);if(tt>5.25&&tt<5.8)cam.position.y+=Math.sin(tt*70)*.06*(1-(tt-5.25)/.55);
+   rabbit.position.set(0,.8,500-((tt*2.2)%1)*330);
+   const f=Math.max(0,1-Math.abs(tt-6.5)/.35,1-Math.abs(tt-9.4)/.35);flash.style.opacity=(f*.95).toFixed(3);
+   if(tt>9.9&&!said&&cur===0){said=true;sc.done=true;setTimeout(()=>{if(cur===0){startb.classList.add('on');document.body.classList.add('intro-ready')}},900)}}};
+ return sc;
+}
+{const sb=document.getElementById('startb');sb.addEventListener('pointerup',e=>e.stopPropagation());sb.onclick=()=>startTrip()}
+/* ================= REGIA ================= */
+const builders=[sceneIntro,()=>sceneStreet(false),()=>sceneWalk('l1'),sceneCrane,()=>sceneWalk('l2'),sceneMarket,()=>sceneWalk('cena'),sceneFood,()=>sceneWalk('hel'),sceneSeals,()=>sceneWalk('sopot'),scenePier,()=>sceneWalk('volo'),()=>sceneStreet(true)];
+const ISLEG=[0,0,1,0,1,0,1,0,1,0,1,0,1,0];
+function disposeScene(sc){sc.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(m=>{['map','emissiveMap'].forEach(p=>{if(m[p]&&m[p]!==_glow)m[p].dispose()});if(m.uniforms)Object.values(m.uniforms).forEach(u=>{if(u&&u.value&&u.value.isTexture&&u.value!==_glow)u.value.dispose()});m.dispose()})})}
+function trim(){scenes.forEach((sc,i)=>{if(sc&&Math.abs(i-cur)>1){disposeScene(sc);scenes[i]=null}})}
+const scenes=new Array(builders.length).fill(null);
+const get=i=>{if(!scenes[i]){scenes[i]=builders[i]();scenes[i].cam.aspect=W/H;scenes[i].cam.updateProjectionMatrix()}return scenes[i]};
+const line=document.getElementById('line'),hint=document.getElementById('hint'),sheet=document.getElementById('sheet'),segs=document.getElementById('segs');
+const dayEl=document.getElementById('day'),dnEl=document.getElementById('dname'),plEl=document.getElementById('place');
+segs.innerHTML=builders.map((_,i)=>ISLEG[i]?'<i class="leg"></i>':'<i></i>').join('');
+let lastCur=-1;let cur=0,beat=0,k=0,kFrom=0,kT=0,tStart=0,trans=null;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let txT=null;
+function showText(b){
+ const had=!!line.innerHTML;line.classList.remove('on');if(had)line.classList.add('out');clearTimeout(txT);
+ txT=setTimeout(()=>{line.classList.remove('out');if(!b.text){line.innerHTML='';return}
+  let ci=0;const words=b.text.split(' ');
+  line.innerHTML='<h1 aria-label="'+esc(b.text)+'">'+words.map((wd,wi)=>'<span class="w" aria-hidden="true">'+[...wd].map(ch=>`<span class="c" style="transition-delay:${(ci++*.03+wi*.05).toFixed(3)}s">${esc(ch)}</span>`).join('')+'</span>').join(' ')+'</h1>'+
+   (b.small?`<p class="sub" style="transition-delay:${(ci*.03+words.length*.05+.2).toFixed(2)}s">${esc(b.small)}</p>`:'');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>line.classList.add('on')))},had?380:30);
+}
+function stamp(sc){dayEl.textContent=sc.day;dnEl.textContent=sc.dname;plEl.textContent=sc.place}
+function progress(){const sc=get(cur);[...segs.children].forEach((el,i)=>el.style.setProperty('--f',i<cur?1:i>cur?0:(beat+1)/sc.beats.length))}
+function setBeat(b,instant){
+ const sc=get(cur);beat=b;kFrom=k;kT=b;tStart=performance.now()/1000;const bd=sc.beats[b].dur;sc._dur=instant?0:(typeof bd==='function'?bd():bd)*.6;if(instant)k=b;
+ showText(sc.beats[b].fn?sc.beats[b].fn():sc.beats[b]);
+ stamp(sc);closeSheet();const ui=sc.beats[b].ui;
+ if(ui){const bb=b,cc=cur;setTimeout(()=>{if(beat===bb&&cur===cc&&!trans)openSheet(ui)},instant?300:(ui.delay||800))}
+ if(cur===0&&lastCur!==0)get(0).restart();if(cur!==0){document.getElementById('startb').classList.remove('on');document.body.classList.remove('intro-ready')}lastCur=cur;
+ placeShine();showPhotos();closeNav();mapre.classList.remove('on');
+ {const sc0=get(cur),nk=sc0.leg&&b===sc0.beats.length-1?sc0.legKey:(MAPS.s0.sc===cur&&MAPS.s0.b===b?'s0':null);if(nk){const bb=b,cc=cur;setTimeout(()=>{if(beat===bb&&cur===cc&&!trans&&!document.body.classList.contains('sheet-open'))openNav(nk)},instant?500:1300)}}
+ try{history.replaceState(null,'','#s'+(cur+1)+'-'+(b+1))}catch(e){}
+ progress();
+}
+function answered(ui){if(!ui)return true;if(ui.type==='venue')return !!(A.venues[ui.i]&&A.venues[ui.i].go);if(ui.type==='quiz')return typeof A.quiz[ui.key]==='number';if(ui.type==='choice')return !!A[ui.key];return true}
+function startTrip(){const sb=document.getElementById('startb');sb.classList.remove('on');document.body.classList.remove('intro-ready');goTo(1);if(hasAns())setTimeout(()=>openSheet({type:'welcome'}),700)}
+function next(){
+ hint.classList.add('off');if(trans)return;
+ if(cur===0){const s0=get(0);if(s0.intro){if(!s0.done)s0.skip();else startTrip();return}}
+ const sc=get(cur),ui=sc.beats[beat].ui;
+ if(ui&&!answered(ui)){sheet.classList.add('on');document.body.classList.add('sheet-open');sheet.animate&&sheet.animate([{transform:'translateY(0)'},{transform:'translateY(-10px)'},{transform:'translateY(0)'}],{duration:300});return}
+ if(beat<sc.beats.length-1){setBeat(beat+1);return}
+ if(cur===builders.length-1)return;
+ cur++;kFrom=k=0;kT=0;setBeat(0,true);trim();get(cur+1<builders.length?cur+1:cur);
+}
+function prev(){if(trans)return;if(beat>0)setBeat(beat-1);else if(cur>0){cur--;setBeat(get(cur).beats.length-1,true);trim()}}
+let py0=null;cv.addEventListener('pointerdown',e=>{py0=e.clientY});
+cv.addEventListener('pointerup',e=>{const dy=py0===null?0:e.clientY-py0;py0=null;
+ if(dy<-45){next();return}if(dy>45){prev();return}
+ if(document.body.classList.contains('sheet-open')){const ui=get(cur).beats[beat].ui;if(ui&&ui.type!=='final'){closeSheet();return}}if(e.clientX<W*.2)prev();else next()});
+let wl=0;addEventListener('wheel',e=>{if(e.target.closest&&e.target.closest('#sheet'))return;if(NV){const n=performance.now();if(n<wl||Math.abs(e.deltaY)<20)return;wl=n+1100;closeNav();e.deltaY>0?next():prev();return}const n=performance.now();if(n<wl||Math.abs(e.deltaY)<20)return;wl=n+1100;e.deltaY>0?next():prev()},{passive:true});
+addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT')return;if(NV&&e.key==='Escape'){closeNav();return}if(['ArrowRight',' ','Enter','PageDown'].includes(e.key)&&!e.target.closest('#sheet')){e.preventDefault();next()}if(['ArrowLeft','PageUp'].includes(e.key))prev()});
+
+/* ---------- il biglietto ---------- */
+function closeSheet(){sheet.classList.remove('on');document.body.classList.remove('sheet-open')}
+function openSheet(ui){if(ui.type!=='gem')hideShine();sheet.innerHTML=render(ui);sheet.scrollTop=0;sheet.classList.add('on');document.body.classList.add('sheet-open');wire(ui)}
+const head=(k,h,extra)=>`<div class="head"><div class="grip"></div><div class="k">${esc(k)}</div><h2>${esc(h)}</h2>${extra||''}</div>`;
+function render(ui){
+ if(ui.type==='quiz'){const q=QUIZ[ui.key],a=A.quiz[ui.key],done=typeof a==='number';
+  return head('Quiz',q.q)+`<div class="opts" role="radiogroup">`+
+   q.o.map((o,i)=>`<button class="opt ${done?(i===q.ok?'ok':i===a?'':'no'):''}" role="radio" aria-checked="${done&&i===a}" data-i="${i}"><span class="dot"></span><span class="t">${esc(o)}</span></button>`).join('')+`</div>`+
+   (done?`<p class="reveal">${a===q.ok?'<b>Giusto.</b> ':'<b>Quasi.</b> '}${esc(q.r)}</p><div class="row"><button class="btn" data-go>Avanti</button></div>`:'')}
+ if(ui.type==='choice'){const c=CHOICE[ui.key],a=A[ui.key];
+  return head('Scegliete voi',c.q)+`<div class="opts" role="radiogroup">`+
+   c.o.map(o=>`<button class="opt" role="radio" aria-checked="${a===o[0]}" data-v="${o[0]}"><span class="dot"></span><span class="t">${esc(o[1])}</span><span class="m">${esc(o[2])}</span></button>`).join('')+`</div>`+
+   (a?`<p class="reveal">${esc(c.r[a])}</p><div class="row"><button class="btn" data-go>Avanti</button></div>`:'')}
+ if(ui.type==='check'){
+  return head('Mercatino di Natale',CHECK.q)+`<div class="opts">`+
+   CHECK.items.map(o=>`<button class="opt sq" role="checkbox" aria-checked="${A.taste.includes(o[0])}" data-c="${o[0]}"><span class="dot"></span><span class="t">${esc(o[1])}</span><span class="m">${esc(o[2])}</span></button>`).join('')+`</div>`+
+   `<p class="note">Segnate quello che vi ispira: finisce nel promemoria alla fine.</p><div class="row"><button class="btn" data-go>Avanti</button></div>`}
+ if(ui.type==='photos')return head('Le foto',ui.title)+gallery(ui.imgs)+credits(ui.imgs)+'<div class="row"><button class="btn" data-close>Torna al viaggio</button></div>';
+ if(ui.type==='venue'){const f=FOOD[ui.i],v=VI[ui.i],c=A.venues[ui.i]||{};
+  let h=`<div class="head"><div class="grip"></div><div class="k">Porta ${ui.i+1} di ${FOOD.length}${f.g?' · consiglio di Giovanni':''}</div><h2>${esc(f.n)}</h2></div>`+gallery(v.ph)+
+  `<div class="row" style="margin-top:8px"><a class="btn ghost" href="${maps(f.q)}" target="_blank" rel="noopener">Foto vere del locale su Google Maps</a></div>`+
+  `<p class="reveal">${esc(f.d)}</p>`+(v.warn?`<p class="warn">${esc(v.warn)}</p>`:'')+
+  '<div class="rate">'+v.r.map(r=>`<span><b><i>★</i> ${r[1]}</b>${r[0]} · ${r[2]} recensioni</span>`).join('')+'</div>'+
+  v.q.map(q=>`<blockquote>${esc(q)}</blockquote>`).join('')+`<p class="note">Recensioni tradotte. Fonte: ${esc(v.src)}.</p>`+
+  `<p class="hrs"><b>Orari:</b> ${esc(v.h)}</p>`+
+  `<label class="k" style="display:block;margin-top:16px">Ci andiamo?</label><div class="yn" role="radiogroup">`+
+  [['si','Sì, ci andiamo'],['no','No, passiamo']].map(o=>`<button class="opt" role="radio" aria-checked="${c.go===o[0]}" data-yn="${o[0]}"><span class="dot"></span><span class="t">${o[1]}</span></button>`).join('')+'</div>';
+  if(c.go==='si'){const L=calLinks(ui.i);
+   h+='<div class="book"><span class="k">Volete prenotare?</span><p class="reveal" style="margin-top:6px">'+esc(v.bn)+'</p><div class="row">'+
+    (v.book?`<a class="btn" href="${v.book}" target="_blank" rel="noopener">${v.book.startsWith('mailto:')?'Scrivi per prenotare':'Prenota online'}</a>`:'')+
+    (v.tel?`<a class="btn ${v.book?'ghost':''}" href="tel:${v.tel}">Chiama ${esc(v.telL)}</a>`:'')+'</div>'+
+    '<span class="k" style="display:block;margin-top:14px">Quando?</span><select data-day aria-label="Giorno">'+Object.keys(DAYS).map(d=>`<option value="${d}" ${c.day===d?'selected':''}>${DAYS[d][0]}</option>`).join('')+'</select>'+
+    '<select data-time aria-label="Ora">'+Array.from({length:30},(_,n)=>{const m=7*60+n*30,t=String(Math.floor(m/60)).padStart(2,'0')+':'+(m%60?'30':'00');return `<option ${c.t===t?'selected':''}>${t}</option>`}).join('')+'</select>'+
+    '<span class="k" style="display:block;margin-top:14px">Scrivete per prenotare</span>'+
+    '<select data-n aria-label="Persone">'+[1,2,3,4,5,6].map(n=>`<option value="${n}" ${(c.n||2)==n?'selected':''}>${n} ${n>1?'persone':'persona'}</option>`).join('')+'</select>'+
+    `<input data-name placeholder="Nome per la prenotazione" value="${esc(A.name||'')}" autocomplete="given-name">`+
+    `<p class="engmsg" id="eng">${esc(engMsg(ui.i))}</p><div class="sendrow">`+
+    (v.wa?`<a class="btn" data-send href="https://wa.me/${v.wa}?text=${encodeURIComponent(engMsg(ui.i))}" target="_blank" rel="noopener">Manda su WhatsApp</a>`:'')+
+    (v.ig?`<a class="btn" data-copygo href="https://ig.me/m/${v.ig}" target="_blank" rel="noopener">Copia e apri Instagram</a>`:'')+
+    `<button class="btn ghost" data-copy>Copia il messaggio</button></div><p class="note" id="cpok">${v.ig?'Su Instagram il messaggio non si incolla da solo: copiatelo, poi incollatelo nella chat.':v.wa?'':'Per questo locale non abbiamo trovato WhatsApp o profili social verificati: copiate il messaggio e usatelo dove preferite.'}</p>`+
+`<div class="row"><a class="btn" href="${L.g}" target="_blank" rel="noopener">Aggiungi a Google Calendar</a></div></div>`}
+  h+=`<div class="row"><button class="btn" data-go>${ui.i<FOOD.length-1?'Prossima porta':'Avanti'}</button></div>`+credits(v.ph);
+  return h}
+ if(ui.type==='gem'){const g=GEMS.find(x=>x.id===ui.id),n=GEMS.indexOf(g)+1;
+  return head('Luccichio '+n+' di '+GEMS.length+' · trovato '+g.clue,g.t)+'<p class="gemic" aria-hidden="true">'+g.ic+'</p><p class="reveal">'+esc(g.d)+'</p><div class="row"><button class="btn" data-close>'+esc(g.ok)+'</button></div><p class="note">Ne avete '+A.gems.length+' su '+GEMS.length+'. Gli altri brillano più avanti.</p>'}
+ if(ui.type==='welcome'){const nv=Object.values(A.venues).filter(v=>v.go==='si').length,nq=Object.keys(A.quiz).length;
+  return head('Bentornati','Avete già delle risposte salvate.')+`<p class="reveal">${nq} quiz, ${A.gems.length} luccichii su ${GEMS.length}, ${nv} locali scelti. Cosa facciamo?</p>`+
+  '<div class="row" style="display:grid"><button class="btn" data-w="keep">Tieni le risposte e vai al promemoria</button><button class="btn ghost" data-w="edit">Cambia qualcosa: riparti con le risposte segnate</button><button class="btn ghost" data-w="fresh">Ricomincia da capo</button></div>'}
+ if(ui.type==='final'){
+  return head('Promemoria','Il vostro piano in tasca.')+
+  `<pre class="msg" id="msg"></pre><label class="k" for="note">Volete aggiungere qualcosa?</label><textarea id="note" placeholder="Scrivete qui, oppure lasciate vuoto">${esc(A.note||'')}</textarea>
+  <div class="row"><button class="btn" id="copy">Copia il promemoria</button><a class="btn ghost" id="wa" href="#" target="_blank" rel="noopener">Apri WhatsApp</a></div>
+  <div id="copied"></div><div id="gemsum">${gemSummary()}</div><div class="row"><button class="btn ghost" id="restart">Ricomincia da capo</button></div>`}
+}
+function wire(ui){
+ sheet.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeSheet());
+ sheet.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const w=b.dataset.w;if(w==='keep')goTo(builders.length-1);else if(w==='fresh')restartFresh();else closeSheet()});
+ if(ui.type==='venue'){const v=VI[ui.i];sheet.querySelectorAll('[data-yn]').forEach(b=>b.onclick=()=>{const c=A.venues[ui.i]||{day:v.day,t:v.t};c.go=b.dataset.yn;A.venues[ui.i]=c;save();rerender()});
+  const nn=sheet.querySelector('[data-n]'),nm=sheet.querySelector('[data-name]');if(nn)nn.onchange=()=>{A.venues[ui.i].n=+nn.value;save();rerender()};
+  if(nm)nm.oninput=()=>{A.name=nm.value;save();const e=sheet.querySelector('#eng');if(e)e.textContent=engMsg(ui.i);const w=sheet.querySelector('[data-send]');if(w)w.href='https://wa.me/'+v.wa+'?text='+encodeURIComponent(engMsg(ui.i))};
+  const cp=t=>{const ok=()=>{const o=sheet.querySelector('#cpok');if(o)o.textContent='Messaggio copiato: incollatelo nella chat.'};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,()=>{});else{const r=document.createRange();r.selectNodeContents(sheet.querySelector('#eng'));const g=getSelection();g.removeAllRanges();g.addRange(r)}};
+  sheet.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>cp(engMsg(ui.i)));sheet.querySelectorAll('[data-copygo]').forEach(b=>b.addEventListener('click',()=>cp(engMsg(ui.i))));
+  const dd=sheet.querySelector('[data-day]'),tt=sheet.querySelector('[data-time]');if(dd)dd.onchange=()=>{A.venues[ui.i].day=dd.value;save();rerender()};if(tt)tt.onchange=()=>{A.venues[ui.i].t=tt.value;save();rerender()}}
+ sheet.querySelectorAll('[data-gm]').forEach(b=>b.onclick=()=>{const id=b.dataset.gm;if(!A.gems.includes(id)){A.gems.push(id);save();gemCount()}const st=sheet.scrollTop;sheet.innerHTML=render(ui);wire(ui);sheet.scrollTop=st});
+ const rerender=()=>{const st=sheet.scrollTop;sheet.innerHTML=render(ui);wire(ui);sheet.scrollTop=st};
+ sheet.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>next());
+ if(ui.type==='quiz')sheet.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(typeof A.quiz[ui.key]==='number')return;A.quiz[ui.key]=+b.dataset.i;save();rerender()});
+ if(ui.type==='choice')sheet.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{A[ui.key]=b.dataset.v;save();rerender()});
+ if(ui.type==='check')sheet.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c;A.taste=A.taste.includes(c)?A.taste.filter(x=>x!==c):[...A.taste,c];save();rerender()});
+ if(ui.type==='final'){
+  const msg=sheet.querySelector('#msg'),wa=sheet.querySelector('#wa'),out=sheet.querySelector('#copied');
+  const upd=()=>{const t=message();msg.textContent=t;wa.href='https://wa.me/?text='+encodeURIComponent(t)};upd();
+  sheet.querySelector('#note').oninput=e=>{A.note=e.target.value;save();upd()};
+  sheet.querySelector('#copy').onclick=()=>{const t=message();const sel=()=>{const r=document.createRange();r.selectNodeContents(msg);const s=getSelection();s.removeAllRanges();s.addRange(r);out.textContent='Testo selezionato: tenete premuto e scegliete «Copia».'};
+   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>out.textContent='Copiato. Ora incollatelo dove volete.',sel);else sel()};
+  sheet.querySelector('#restart').onclick=()=>{A={quiz:{},taste:[],note:"",gems:[],venues:{}};save();gemCount();closeSheet();cur=0;kFrom=k=0;kT=0;setBeat(0,true);trim()};
+ }
+}
+
+/* ---------- ciclo ---------- */
+function resize(){W=innerWidth;H=innerHeight;R.setPixelRatio(DPR);R.setSize(W,H,false);rtA.setSize(W*DPR,H*DPR);rtB.setSize(W*DPR,H*DPR);post.uniforms.asp.value=W/H;
+ scenes.forEach(s=>{if(s){s.cam.aspect=W/H;s.cam.updateProjectionMatrix()}})}
+addEventListener('resize',resize);
+const clock0=performance.now()/1000;let fc=0,ft=0,lastF=performance.now();
+function frame(){
+ const nowMs=performance.now(),now=nowMs/1000,t=now-clock0;
+ const dt=nowMs-lastF;lastF=nowMs;if(dt<200){ft+=dt;fc++}
+ if(fc>=90){const avg=ft/fc;fc=0;ft=0;if(avg>26&&DPR>1){DPR=Math.max(1,DPR-.35);resize()}}
+ const sc=get(cur);const u=sc._dur?clamp((now-tStart)/sc._dur,0,1):1;k=lerp(kFrom,kT,u);
+ sc.update(t,k);updateMap();R.setRenderTarget(rtA);R.render(sc.scene,sc.cam);
+ let p=0,sB=0;
+ if(trans){const ns=get(trans.to);ns.update(t,0);R.setRenderTarget(rtB);R.render(ns.scene,ns.cam);sB=ns.snow;
+  p=clamp((now-trans.t0)/trans.dur,0,1);
+  if(p>=1){cur=trans.to;trans=null;kFrom=k=0;kT=0;setBeat(0,true);p=0;R.setRenderTarget(rtA);get(cur).update(t,0);R.render(get(cur).scene,get(cur).cam)}}
+ post.uniforms.A.value=rtA.texture;post.uniforms.B.value=rtB.texture;post.uniforms.p.value=trans?p:0;post.uniforms.t.value=t;
+ post.uniforms.sA.value=get(cur).snow;post.uniforms.sB.value=sB;
+ R.setRenderTarget(null);R.render(postScene,postCam);
+ requestAnimationFrame(frame);
+}
+(document.fonts&&document.fonts.load?Promise.all([document.fonts.load('800 40px "Big Shoulders Display"'),document.fonts.load('400 16px "Instrument Sans"')]):Promise.resolve()).catch(()=>{}).then(()=>{
+ resize();gemCount();
+ setBeat(0,true);
+ requestAnimationFrame(frame);setTimeout(()=>document.getElementById('load').classList.add('off'),400);
+ if(cur+1<builders.length)setTimeout(()=>get(cur+1),1200);
+});
+})();
+</script>
+
+</body></html>
