@@ -1,2 +1,3 @@
 User-agent: *
-Disallow: /
+Allow: /
+Sitemap: https://san7u7.github.io/portfolio-anteprima/sitemap.xml
